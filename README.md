@@ -10,7 +10,7 @@
   <img src="https://img.shields.io/badge/Python-3.x-111827?style=flat-square&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/Django-Web%20Framework-111827?style=flat-square&logo=django&logoColor=white" alt="Django" />
   <img src="https://img.shields.io/badge/Database-SQLite-111827?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/UI-Bootstrap%205%20%7C%20SF%20Pro-111827?style=flat-square&logo=bootstrap&logoColor=white" alt="Bootstrap 5" />
+  <img src="https://img.shields.io/badge/UI-Bootstrap%205%20%7C%20Glassmorphism-111827?style=flat-square&logo=bootstrap&logoColor=white" alt="Bootstrap 5" />
   <img src="https://img.shields.io/badge/ML-EfficientNet--B0-111827?style=flat-square&logo=pytorch&logoColor=white" alt="EfficientNet-B0" />
 </p>
 
@@ -29,7 +29,7 @@
 
 ## Overview
 
-**Petpal** is a full-stack pet management web application built with **Python (Django)** and **SQLite**. Designed around an **Apple-inspired visual language** — featuring SF Pro typography, **Light & Dark mode**, and subtle **glassmorphism** surfaces — it connects pet owners, veterinarians, and administrators through a single cohesive workflow.
+**Petpal** is a full-stack pet management web application built with **Python (Django)** and **SQLite**. Featuring a clean, responsive interface with **Light & Dark mode** and subtle **glassmorphism** surfaces, it connects pet owners, veterinarians, and administrators through a single cohesive workflow.
 
 > **Status:** Initial repository setup. Application modules and ML pipelines are built incrementally on top of this layout.
 
@@ -73,11 +73,11 @@
 
 ---
 
-## Design Language
+## Interface
 
-- **Typography:** Apple-inspired **SF Pro** stack with crisp hierarchy and generous whitespace
 - **Theme Support:** Seamless **Light & Dark mode** across dashboards, forms, and storefront views
-- **Surface Style:** Translucent **glassmorphism** cards paired with **Bootstrap 5** responsive grids
+- **Layout:** Responsive **Bootstrap 5** grids with translucent **glassmorphism** cards
+- **Typography:** Clean, modern sans-serif hierarchy designed for clarity and quick scanning
 
 ---
 
@@ -117,6 +117,6 @@ petpal/
 | :--- | :--- |
 | **Backend** | Python, Django |
 | **Database** | SQLite |
-| **Frontend** | Bootstrap 5, SF Pro typography, Light/Dark mode, Glassmorphism |
+| **Frontend** | Bootstrap 5, Light/Dark mode, Glassmorphism |
 | **AI / ML** | EfficientNet-B0 (transfer learning), Oxford-IIIT Pet Dataset |
 | **Planned Add-ons** | `qrcode` (for post-core Emergency Pet Passport) |
