@@ -4,7 +4,9 @@
 
 # Petpal
 
-**Modern pet care, veterinary booking, AI breed detection, and supplies — unified in one place.**
+**AI-Based Pet Management System**
+
+*Pet care, veterinary booking, AI breed detection, and supplies — unified in one place.*
 
 <p>
   <img src="https://img.shields.io/badge/Python-3.x-111827?style=flat-square&logo=python&logoColor=white" alt="Python" />
