@@ -3,7 +3,7 @@
 {% block title %}Approval Pending &mdash; Petpal{% endblock %}
 
 {% block content %}
-<section class="container py-5">
+<section class="container py-5 my-md-4">
   <div class="row justify-content-center">
     <div class="col-md-7 col-lg-5 pp-reveal">
       <div class="pp-card p-4 p-md-5 text-center">
@@ -21,7 +21,7 @@
           <a href="{% url 'home' %}" class="pp-btn pp-btn-secondary">Back to Home</a>
           <form method="post" action="{% url 'logout' %}" class="m-0">
             {% csrf_token %}
-            <button type="submit" class="pp-btn pp-btn-primary">Sign out</button>
+            <button type="submit" class="pp-btn pp-btn-dark">Sign out</button>
           </form>
         </div>
       </div>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-4 pp-reveal">
+    <div>
+      <h1 class="pp-heading h2 mb-1">My Orders</h1>
+      <p class="pp-muted small mb-0">Track order progress and open itemized receipts.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'owner_dashboard' %}" class="pp-btn pp-btn-secondary pp-btn-sm">Dashboard</a>
+      <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-primary pp-btn-sm">Shop Store</a>
+    </div>
+  </div>
+
+  <div class="pp-card pp-reveal">
+    {% if orders %}
+      <div class="table-responsive">
+        <table class="pp-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Date</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th class="text-end">Receipt</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td class="fw-semibold tabular-nums">{{ order.order_number }}</td>
+                <td class="pp-muted small">{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                <td class="tabular-nums">{{ order.items.count }}</td>
+                <td class="fw-semibold tabular-nums">&#8377;{{ order.total_amount }}</td>
+                <td>
+                  <span class="pp-pill {% if order.status == 'delivered' %}pp-pill-ok{% elif order.status == 'cancelled' %}pp-pill-muted{% else %}pp-pill-accent{% endif %}">
+                    {{ order.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'store_order_detail' order.order_number %}" class="pp-btn pp-btn-secondary pp-btn-sm">View Receipt</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="pp-muted small mb-0">You have not placed any supply orders yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

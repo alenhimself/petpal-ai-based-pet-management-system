@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Cart &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-4 pp-reveal">
+    <div>
+      <h1 class="pp-heading h2 mb-1">Your Cart</h1>
+      <p class="pp-muted small mb-0">Review items and confirm delivery details to generate your receipt.</p>
+    </div>
+    <a href="{% url 'store_catalog' %}" class="pp-link">&lsaquo; Continue shopping</a>
+  </div>
+
+  {% if items %}
+    <div class="row g-4">
+      <div class="col-lg-8 pp-reveal">
+        <div class="pp-card">
+          <div class="table-responsive">
+            <table class="pp-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Price</th>
+                  <th>Quantity</th>
+                  <th>Subtotal</th>
+                  <th class="text-end"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in items %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">{{ item.product.name }}</div>
+                      <div class="pp-muted small">{{ item.product.pack_size }}</div>
+                    </td>
+                    <td class="tabular-nums">&#8377;{{ item.product.price }}</td>
+                    <td>
+                      <div class="d-inline-flex align-items-center gap-2">
+                        <form method="post" action="{% url 'store_update_cart_item' item.pk %}" class="m-0">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="dec" />
+                          <button type="submit" class="pp-icon-btn" aria-label="Decrease quantity">&minus;</button>
+                        </form>
+                        <span class="fw-semibold tabular-nums px-1">{{ item.quantity }}</span>
+                        <form method="post" action="{% url 'store_update_cart_item' item.pk %}" class="m-0">
+                          {% csrf_token %}
+                          <input type="hidden" name="action" value="inc" />
+                          <button type="submit" class="pp-icon-btn" aria-label="Increase quantity">+</button>
+                        </form>
+                      </div>
+                    </td>
+                    <td class="fw-semibold tabular-nums">&#8377;{{ item.subtotal }}</td>
+                    <td class="text-end">
+                      <form method="post" action="{% url 'store_update_cart_item' item.pk %}" class="m-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove" />
+                        <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm">Remove</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 pp-reveal" style="--delay: 80ms;">
+        <div class="pp-card">
+          <h2 class="pp-heading h5 mb-3">Order Summary</h2>
+          <div class="d-flex justify-content-between py-2 mb-3" style="border-bottom: 1px solid var(--border-hairline);">
+            <span class="pp-muted">Total</span>
+            <span class="pp-heading h4 mb-0 tabular-nums">&#8377;{{ total }}</span>
+          </div>
+
+          <form method="post" action="{% url 'store_checkout' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="pp-label" for="{{ form.shipping_address.id_for_label }}">{{ form.shipping_address.label }}</label>
+              {{ form.shipping_address }}
+              {% for err in form.shipping_address.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <button type="submit" class="pp-btn pp-btn-primary w-100">Place Order &amp; Pay</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="pp-card text-center py-5 pp-reveal">
+      <h2 class="pp-heading h4 mb-2">Your cart is empty</h2>
+      <p class="pp-muted small mb-4">Browse pet food, treats, grooming, and daily care products.</p>
+      <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-primary">Browse Store</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

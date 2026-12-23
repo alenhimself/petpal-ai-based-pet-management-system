@@ -4,18 +4,71 @@
 {% block title %}Sign in &mdash; Petpal{% endblock %}
 
 {% block content %}
-<section class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5 pp-reveal">
-      <div class="pp-card p-4 p-md-5">
-        <div class="text-center mb-4">
-          <img src="{% static 'img/logo.png' %}" alt="Petpal" style="width: 56px; height: 56px; border-radius: 14px;" class="mb-3" />
+<section class="container py-5 my-md-3">
+  <div class="mx-auto pp-reveal" style="max-width: 920px;">
+    <div class="pp-auth-sheet">
+      <!-- Editorial Left Panel -->
+      <aside class="pp-auth-aside">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <img src="{% static 'img/logo.png' %}" alt="Petpal" style="width: 34px; height: 34px; border-radius: 9px; object-fit: cover;" />
+            <span class="fw-semibold" style="font-size: 0.96rem;">Petpal</span>
+          </div>
+          <div class="rounded-4 overflow-hidden mb-3" style="height: 164px; border: 1px solid var(--border-hairline);">
+            <img src="{% static 'img/milo-dog.jpg' %}" alt="White Toy Poodle" class="w-100 h-100" style="object-fit: cover; object-position: center 35%;" />
+          </div>
+          <h2 class="pp-heading h3 mb-2">Care for every pet, calmly organized.</h2>
+          <p class="pp-muted small mb-0">
+            Access your pets, breed predictions, veterinary bookings, and supply orders from one account.
+          </p>
+        </div>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="pp-auth-point">
+            <span class="pp-auth-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </span>
+            <div>
+              <div class="fw-semibold small">AI Breed Identification</div>
+              <div class="pp-muted" style="font-size: 0.78rem;">Upload a photo to classify 37 dog and cat breeds.</div>
+            </div>
+          </div>
+
+          <div class="pp-auth-point">
+            <span class="pp-auth-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </span>
+            <div>
+              <div class="fw-semibold small">Veterinary Visits &amp; Reminders</div>
+              <div class="pp-muted" style="font-size: 0.78rem;">Book open clinic slots and keep vaccine dates current.</div>
+            </div>
+          </div>
+
+          <div class="pp-auth-point">
+            <span class="pp-auth-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+            </span>
+            <div>
+              <div class="fw-semibold small">Pet Food &amp; Supplies Store</div>
+              <div class="pp-muted" style="font-size: 0.78rem;">Order essentials with live stock and itemized receipts.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Form Right Panel -->
+      <div class="pp-auth-form-pane d-flex flex-column justify-content-center">
+        <div class="mb-4">
+          <div class="d-lg-none mb-3">
+            <img src="{% static 'img/logo.png' %}" alt="Petpal" style="width: 44px; height: 44px; border-radius: 12px;" />
+          </div>
           <h1 class="pp-heading h3 mb-1">Welcome back</h1>
-          <p class="pp-muted small mb-0">Sign in to manage pets, visits, and orders.</p>
+          <p class="pp-muted small mb-0">Sign in with your email or username.</p>
         </div>
 
         <form method="post" novalidate>
           {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
           {% if form.non_field_errors %}
             <div class="pp-alert pp-alert-error mb-3">
               {% for err in form.non_field_errors %}{{ err }}{% endfor %}
@@ -30,18 +83,23 @@
 
           <div class="mb-4">
             <label class="pp-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-            {{ form.password }}
+            <div class="pp-input-wrap">
+              {{ form.password }}
+              <button type="button" class="pp-pw-toggle" data-pw-toggle aria-label="Show password" title="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
             {% for err in form.password.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
           </div>
 
           <button type="submit" class="pp-btn pp-btn-primary w-100">Sign in</button>
         </form>
 
-        <div class="text-center mt-4 small pp-muted">
-          New here?
-          <a href="{% url 'register_owner' %}" class="fw-semibold" style="color: var(--accent); text-decoration: none;">Create owner account</a>
+        <div class="mt-4 pt-3 small pp-muted" style="border-top: 1px solid var(--border-hairline);">
+          New to Petpal?
+          <a href="{% url 'register_owner' %}" class="pp-link">Create owner account</a>
           &middot;
-          <a href="{% url 'register_doctor' %}" class="fw-semibold" style="color: var(--accent); text-decoration: none;">Apply as doctor</a>
+          <a href="{% url 'register_doctor' %}" class="pp-link">Apply as doctor</a>
         </div>
       </div>
     </div>

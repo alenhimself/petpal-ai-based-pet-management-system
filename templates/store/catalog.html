@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Store &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="pp-band-white py-5">
+  <div class="container py-2">
+    <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4 pp-reveal">
+      <div>
+        <h1 class="pp-heading display-6 mb-1">Pet Food &amp; Accessories</h1>
+        <p class="pp-muted mb-0">Nutrition, treats, collars, bowls, grooming, and daily care with live stock.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if user.is_authenticated and user.is_owner %}
+          <a href="{% url 'store_orders' %}" class="pp-btn pp-btn-secondary pp-btn-sm">My Orders</a>
+          <a href="{% url 'store_cart' %}" class="pp-btn pp-btn-primary pp-btn-sm">
+            Cart{% if cart_count %} ({{ cart_count }}){% endif %}
+          </a>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'login' %}?next={% url 'store_cart' %}" class="pp-btn pp-btn-secondary pp-btn-sm">Sign in</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <form method="get" class="row g-2 align-items-center pp-reveal" style="--delay: 60ms;">
+      <div class="col-md-5">
+        <input
+          type="search"
+          name="q"
+          value="{{ query }}"
+          class="pp-input"
+          placeholder="Search Pedigree, Royal Canin, collar, bowls..."
+        />
+      </div>
+      <div class="col-6 col-md-3">
+        <select name="category" class="pp-input" onchange="this.form.submit()">
+          <option value="">All categories</option>
+          {% for value, label in categories %}
+            <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select name="pet" class="pp-input" onchange="this.form.submit()">
+          <option value="">Dogs &amp; Cats</option>
+          <option value="dog" {% if selected_pet == 'dog' %}selected{% endif %}>Dogs</option>
+          <option value="cat" {% if selected_pet == 'cat' %}selected{% endif %}>Cats</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="pp-btn pp-btn-dark w-100">Filter</button>
+        {% if query or selected_category or selected_pet %}
+          <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-secondary">Reset</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="container py-5">
+  {% if products %}
+    <div class="row g-4">
+      {% for product in products %}
+        <div class="col-sm-6 col-lg-4" data-reveal>
+          <div class="pp-card pp-card-hover h-100 d-flex flex-column justify-content-between p-0 overflow-hidden">
+            <div>
+              {% if product.display_image_url %}
+                <div class="overflow-hidden" style="height: 220px; background: var(--bg-canvas); border-bottom: 1px solid var(--border-hairline);">
+                  <img
+                    src="{{ product.display_image_url }}"
+                    alt="{{ product.name }}"
+                    class="w-100 h-100"
+                    style="object-fit: cover; transition: transform 420ms var(--ease-apple);"
+                  />
+                </div>
+              {% endif %}
+
+              <div class="p-4 pb-2">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="pp-pill pp-pill-muted">{{ product.get_category_display }}</span>
+                  <span class="pp-muted small">{{ product.get_pet_type_display }}</span>
+                </div>
+
+                <h2 class="pp-heading h5 mb-1">{{ product.name }}</h2>
+                <div class="pp-muted small mb-2">
+                  {% if product.brand %}{{ product.brand }}{% endif %}
+                  {% if product.brand and product.pack_size %} &middot; {% endif %}
+                  {% if product.pack_size %}{{ product.pack_size }}{% endif %}
+                </div>
+
+                {% if product.description %}
+                  <p class="pp-muted small mb-0">{{ product.description }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="p-4 pt-3 mt-2" style="border-top: 1px solid var(--border-hairline);">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="pp-heading h4 mb-0 tabular-nums">&#8377;{{ product.price }}</div>
+                {% if product.stock_qty > 5 %}
+                  <span class="pp-pill pp-pill-ok tabular-nums">{{ product.stock_qty }} in stock</span>
+                {% elif product.stock_qty > 0 %}
+                  <span class="pp-pill pp-pill-warn tabular-nums">Only {{ product.stock_qty }} left</span>
+                {% else %}
+                  <span class="pp-pill pp-pill-muted">Out of stock</span>
+                {% endif %}
+              </div>
+
+              {% if not user.is_authenticated or user.is_owner %}
+                <form method="post" action="{% url 'store_add_to_cart' product.pk %}" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                  <button
+                    type="submit"
+                    class="pp-btn pp-btn-primary w-100"
+                    {% if not product.in_stock %}disabled style="opacity: 0.5; cursor: not-allowed;"{% endif %}
+                  >
+                    {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                  </button>
+                </form>
+              {% else %}
+                <span class="pp-muted small d-block text-center">Switch to an owner account to purchase</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="pp-card text-center py-5">
+      <h2 class="pp-heading h4 mb-2">No products matched</h2>
+      <p class="pp-muted small mb-3">Try clearing your search or choosing another category.</p>
+      <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-secondary pp-btn-sm">View all products</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

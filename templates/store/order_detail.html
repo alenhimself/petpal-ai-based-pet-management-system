@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Receipt {{ order.order_number }} &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 pp-reveal">
+      <div class="pp-card p-4 p-md-5">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-start justify-content-between gap-3 pb-4 mb-4" style="border-bottom: 1px solid var(--border-hairline);">
+          <div>
+            <span class="pp-pill pp-pill-ok mb-2">Payment Confirmed</span>
+            <h1 class="pp-heading h2 mb-1">Order {{ order.order_number }}</h1>
+            <p class="pp-muted small mb-0">
+              {% if order.transaction %}Receipt: <strong class="tabular-nums">{{ order.transaction.receipt_no }}</strong> &middot; {% endif %}
+              {{ order.created_at|date:"d M Y, h:i A" }}
+            </p>
+          </div>
+          <div class="text-sm-end">
+            <div class="pp-muted small">Order Status</div>
+            <span class="pp-pill pp-pill-accent mt-1">{{ order.get_status_display }}</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="pp-stat-label mb-1">Delivery Address</div>
+          <div class="small">{{ order.shipping_address }}</div>
+        </div>
+
+        <div class="table-responsive mb-4">
+          <table class="pp-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Unit Price</th>
+                <th>Qty</th>
+                <th class="text-end">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in order.items.all %}
+                <tr>
+                  <td>
+                    <div class="fw-semibold">{{ item.product.name }}</div>
+                    <div class="pp-muted small">{{ item.product.pack_size }}</div>
+                  </td>
+                  <td class="tabular-nums">&#8377;{{ item.unit_price }}</td>
+                  <td class="tabular-nums">{{ item.quantity }}</td>
+                  <td class="text-end fw-semibold tabular-nums">&#8377;{{ item.line_total }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between pt-3 mb-4" style="border-top: 1px solid var(--border-hairline);">
+          <span class="fw-semibold">Total Paid</span>
+          <span class="pp-heading h3 mb-0 tabular-nums">&#8377;{{ order.total_amount }}</span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" onclick="window.print()" class="pp-btn pp-btn-secondary pp-btn-sm">Print Receipt</button>
+          <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-primary pp-btn-sm">Back to Store</a>
+          {% if user.is_owner %}
+            <a href="{% url 'store_orders' %}" class="pp-btn pp-btn-secondary pp-btn-sm">All Orders</a>
+          {% elif user.is_admin_role %}
+            <a href="{% url 'admin_dashboard' %}" class="pp-btn pp-btn-secondary pp-btn-sm">Back to Admin</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

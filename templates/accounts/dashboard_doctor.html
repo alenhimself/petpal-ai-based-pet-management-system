@@ -3,58 +3,78 @@
 {% block title %}Doctor Dashboard &mdash; Petpal{% endblock %}
 
 {% block content %}
-<section class="container py-5 pp-reveal">
-  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
-    <div>
-      <span class="pp-pill pp-pill-ok mb-2">Verified Veterinarian</span>
-      <h1 class="pp-heading h2 mb-1">Doctor Dashboard</h1>
-      <p class="pp-muted mb-0">
-        {% if profile %}
-          <strong>{{ profile }}</strong> &middot; {{ profile.specialization }} &middot; Consultation fee: <span class="tabular-nums">&#8377;{{ profile.consultation_fee }}</span>
-        {% else %}
-          {{ user.email }}
-        {% endif %}
-      </p>
-    </div>
-  </div>
+<section class="container py-4 py-md-5">
+  <div class="pp-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="pp-sidebar pp-reveal">
+      <div class="px-2 pb-3 mb-2" style="border-bottom: 1px solid var(--border-hairline);">
+        <div class="fw-semibold text-truncate" style="font-size: 0.92rem;">
+          {% if profile %}{{ profile }}{% else %}{{ user.username }}{% endif %}
+        </div>
+        <div class="pp-muted text-truncate" style="font-size: 0.76rem;">Veterinarian</div>
+      </div>
 
-  <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-lg-3">
-      <div class="pp-card h-100">
-        <div class="pp-stat-label mb-1">Open Time Slots</div>
-        <div class="pp-stat-value tabular-nums">0</div>
-        <div class="pp-muted small mt-2">Coming in <code>doctors/</code></div>
-      </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <div class="pp-card h-100">
-        <div class="pp-stat-label mb-1">Today's Queue</div>
-        <div class="pp-stat-value tabular-nums">0</div>
-        <div class="pp-muted small mt-2">Coming in <code>bookings/</code></div>
-      </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <div class="pp-card h-100">
-        <div class="pp-stat-label mb-1">Vaccines Logged</div>
-        <div class="pp-stat-value tabular-nums">0</div>
-        <div class="pp-muted small mt-2">Coming in <code>pets/</code></div>
-      </div>
-    </div>
-    <div class="col-sm-6 col-lg-3">
-      <div class="pp-card h-100">
-        <div class="pp-stat-label mb-1">Prescriptions</div>
-        <div class="pp-stat-value tabular-nums">0</div>
-        <div class="pp-muted small mt-2">Coming in <code>doctors/</code></div>
-      </div>
-    </div>
-  </div>
+      <div class="pp-side-group">Clinic</div>
+      <nav class="d-flex flex-column gap-1">
+        <a href="{% url 'doctor_dashboard' %}" class="pp-side-item active">Overview</a>
+        <span class="pp-side-item is-disabled">Schedule &amp; Slots</span>
+        <span class="pp-side-item is-disabled">Appointments</span>
+        <span class="pp-side-item is-disabled">Vaccine Logs</span>
+        <span class="pp-side-item is-disabled">Prescriptions</span>
+      </nav>
+    </aside>
 
-  <div class="pp-card">
-    <h2 class="h5 fw-bold mb-2">Clinic Schedule Ready</h2>
-    <p class="pp-muted small mb-0">
-      Your veterinarian profile is approved and active. Time-slot setup, daily patient queues,
-      breed inspection, vaccination logging, and digital prescriptions will plug into this dashboard next.
-    </p>
+    <!-- Main Content -->
+    <div class="d-flex flex-column gap-4">
+      <div class="pp-card pp-reveal d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div>
+          <h1 class="pp-heading h2 mb-1">Doctor Dashboard</h1>
+          <p class="pp-muted small mb-0">
+            {% if profile %}
+              {{ profile }} &middot; {{ profile.specialization }} &middot; Fee: <span class="tabular-nums">&#8377;{{ profile.consultation_fee }}</span>
+            {% else %}
+              {{ user.email }}
+            {% endif %}
+          </p>
+        </div>
+        <span class="pp-pill pp-pill-ok align-self-start align-self-md-center">Verified</span>
+      </div>
+
+      <!-- Summary Metrics -->
+      <div class="row g-3">
+        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 40ms;">
+          <div class="pp-card h-100">
+            <div class="pp-stat-label mb-2">Open Slots</div>
+            <div class="pp-stat-value tabular-nums">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 80ms;">
+          <div class="pp-card h-100">
+            <div class="pp-stat-label mb-2">Today's Queue</div>
+            <div class="pp-stat-value tabular-nums">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 120ms;">
+          <div class="pp-card h-100">
+            <div class="pp-stat-label mb-2">Vaccines Logged</div>
+            <div class="pp-stat-value tabular-nums">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 160ms;">
+          <div class="pp-card h-100">
+            <div class="pp-stat-label mb-2">Prescriptions</div>
+            <div class="pp-stat-value tabular-nums">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pp-card pp-reveal" style="--delay: 200ms;">
+        <h2 class="pp-heading h5 mb-2">Clinic Workspace Ready</h2>
+        <p class="pp-muted small mb-0">
+          Your veterinarian profile is verified and active. Time-slot setup, daily patient queues, pet health inspection, vaccine logging, and digital prescriptions will plug in here.
+        </p>
+      </div>
+    </div>
   </div>
 </section>
 {% endblock %}

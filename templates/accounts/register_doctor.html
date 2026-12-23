@@ -5,16 +5,54 @@
 
 {% block content %}
 <section class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-7 col-lg-6 pp-reveal">
-      <div class="pp-card p-4 p-md-5">
-        <div class="text-center mb-4">
-          <div class="pp-seg-tabs mb-3">
+  <div class="mx-auto pp-reveal" style="max-width: 980px;">
+    <div class="pp-auth-sheet" style="grid-template-columns: 0.9fr 1.3fr;">
+      <!-- Editorial Left Panel -->
+      <aside class="pp-auth-aside">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-4">
+            <img src="{% static 'img/logo.png' %}" alt="Petpal" style="width: 34px; height: 34px; border-radius: 9px; object-fit: cover;" />
+            <span class="fw-semibold" style="font-size: 0.96rem;">Petpal</span>
+          </div>
+          <h2 class="pp-heading h2 mb-2">Join the veterinary clinic network.</h2>
+          <p class="pp-muted small mb-0">
+            Doctor profiles are reviewed by a clinic administrator before appointments open.
+          </p>
+        </div>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="pp-auth-point">
+            <span class="pp-auth-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <div>
+              <div class="fw-semibold small">Controlled Time Slots</div>
+              <div class="pp-muted" style="font-size: 0.78rem;">Publish availability and manage daily appointment queues.</div>
+            </div>
+          </div>
+          <div class="pp-auth-point">
+            <span class="pp-auth-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+            </span>
+            <div>
+              <div class="fw-semibold small">Digital Prescriptions &amp; Vaccine Logs</div>
+              <div class="pp-muted" style="font-size: 0.78rem;">Inspect breed records and issue prescriptions cleanly.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Form Right Panel -->
+      <div class="pp-auth-form-pane">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
+          <div>
+            <h1 class="pp-heading h3 mb-1">Apply as veterinarian</h1>
+            <p class="pp-muted small mb-0">Submit your clinic profile for admin approval.</p>
+          </div>
+          <div class="pp-seg-tabs align-self-start">
             <a href="{% url 'register_owner' %}" class="pp-seg-tab">Pet Owner</a>
             <a href="{% url 'register_doctor' %}" class="pp-seg-tab active">Veterinarian</a>
           </div>
-          <h1 class="pp-heading h3 mb-1">Apply as veterinarian</h1>
-          <p class="pp-muted small mb-0">Doctor accounts unlock after admin approval to keep clinic records verified.</p>
         </div>
 
         <form method="post" novalidate>
@@ -58,12 +96,22 @@
             </div>
             <div class="col-sm-6">
               <label class="pp-label" for="{{ form.password1.id_for_label }}">Password</label>
-              {{ form.password1 }}
+              <div class="pp-input-wrap">
+                {{ form.password1 }}
+                <button type="button" class="pp-pw-toggle" data-pw-toggle aria-label="Show password">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
               {% for err in form.password1.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
             <div class="col-sm-6">
               <label class="pp-label" for="{{ form.password2.id_for_label }}">Confirm password</label>
-              {{ form.password2 }}
+              <div class="pp-input-wrap">
+                {{ form.password2 }}
+                <button type="button" class="pp-pw-toggle" data-pw-toggle aria-label="Show password">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
               {% for err in form.password2.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
           </div>
@@ -71,9 +119,9 @@
           <button type="submit" class="pp-btn pp-btn-primary w-100 mt-4">Submit Application</button>
         </form>
 
-        <div class="text-center mt-4 small pp-muted">
+        <div class="mt-4 pt-3 small pp-muted" style="border-top: 1px solid var(--border-hairline);">
           Already registered?
-          <a href="{% url 'login' %}" class="fw-semibold" style="color: var(--accent); text-decoration: none;">Sign in</a>
+          <a href="{% url 'login' %}" class="pp-link">Sign in</a>
         </div>
       </div>
     </div>

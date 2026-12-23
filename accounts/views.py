@@ -1,11 +1,14 @@
+from decimal import Decimal
 from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
+from django.db.models import Sum
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from .forms import DoctorRegistrationForm, LoginForm, OwnerRegistrationForm
@@ -40,18 +43,37 @@ def _redirect_for_role(user):
     return redirect('owner_dashboard')
 
 
+def _consume_pending_cart_item(request, user):
+    pending_id = request.session.pop('pending_cart_product_id', None)
+    if pending_id and user.is_owner:
+        from store.views import add_product_to_owner_cart
+        ok, msg = add_product_to_owner_cart(user, pending_id)
+        if ok:
+            messages.success(request, msg)
+        else:
+            messages.error(request, msg)
+        return True
+    return False
+
+
 def login_view(request):
     if request.user.is_authenticated:
         return _redirect_for_role(request.user)
 
+    next_url = request.POST.get('next') or request.GET.get('next', '')
     form = LoginForm(request.POST or None, request=request)
     if request.method == 'POST' and form.is_valid():
         user = form.get_user()
         login(request, user)
         messages.success(request, f'Welcome back, {user.username}.')
+        added_pending = _consume_pending_cart_item(request, user)
+        if added_pending:
+            return redirect('store_cart')
+        if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+            return redirect(next_url)
         return _redirect_for_role(user)
 
-    return render(request, 'accounts/login.html', {'form': form})
+    return render(request, 'accounts/login.html', {'form': form, 'next': next_url})
 
 
 def register_owner(request):
@@ -63,6 +85,8 @@ def register_owner(request):
         user = form.save()
         login(request, user)
         messages.success(request, 'Account created. Welcome to Petpal.')
+        if _consume_pending_cart_item(request, user):
+            return redirect('store_cart')
         return redirect('owner_dashboard')
 
     return render(request, 'accounts/register_owner.html', {'form': form})
@@ -106,8 +130,24 @@ def pending_approval(request):
 
 @role_required([User.Role.OWNER])
 def owner_dashboard(request):
+    from store.models import CartItem, Order
+
     profile = OwnerProfile.objects.filter(user=request.user).first()
-    return render(request, 'accounts/dashboard_owner.html', {'profile': profile})
+    recent_orders = (
+        Order.objects.filter(owner=profile).select_related('transaction')[:5]
+        if profile else []
+    )
+    order_count = Order.objects.filter(owner=profile).count() if profile else 0
+    cart_count = (
+        sum(CartItem.objects.filter(owner=profile).values_list('quantity', flat=True))
+        if profile else 0
+    )
+    return render(request, 'accounts/dashboard_owner.html', {
+        'profile': profile,
+        'order_count': order_count,
+        'cart_count': cart_count,
+        'recent_orders': recent_orders,
+    })
 
 
 @role_required([User.Role.DOCTOR])
@@ -118,8 +158,16 @@ def doctor_dashboard(request):
 
 @role_required([User.Role.ADMIN])
 def admin_dashboard(request):
+    from store.forms import ProductForm
+    from store.models import Order, Product, Transaction
+
     doctors = DoctorProfile.objects.select_related('user').order_by('is_approved', '-created_at')
     owners = OwnerProfile.objects.select_related('user').order_by('-created_at')
+    products = Product.objects.all()
+    orders = Order.objects.select_related('owner', 'transaction').prefetch_related('items__product')[:20]
+    transactions = Transaction.objects.select_related('owner', 'order')[:20]
+    revenue = Transaction.objects.filter(status=Transaction.Status.PAID).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
+
     context = {
         'doctors': doctors,
         'owners': owners,
@@ -127,6 +175,14 @@ def admin_dashboard(request):
         'total_doctors': doctors.count(),
         'pending_doctors': doctors.filter(is_approved=False).count(),
         'approved_doctors': doctors.filter(is_approved=True).count(),
+        'products': products,
+        'active_products': products.filter(is_active=True).count(),
+        'low_stock_products': products.filter(stock_qty__lte=5).count(),
+        'product_form': ProductForm(),
+        'orders': orders,
+        'order_statuses': Order.Status.choices,
+        'transactions': transactions,
+        'store_revenue': revenue,
     }
     return render(request, 'accounts/dashboard_admin.html', context)
 
