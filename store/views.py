@@ -236,6 +236,13 @@ def order_detail(request, order_number):
     return render(request, 'store/order_detail.html', {'order': order})
 
 
+def _admin_redirect(request):
+    tab = request.POST.get('tab', '').strip()
+    if tab in {'overview', 'doctors', 'store', 'orders', 'users'}:
+        return redirect(f"{reverse('admin_dashboard')}?tab={tab}")
+    return redirect('admin_dashboard')
+
+
 @role_required([User.Role.ADMIN], login_url='admin_login')
 @require_POST
 def admin_add_product(request):
@@ -246,7 +253,7 @@ def admin_add_product(request):
     else:
         first_err = next(iter(form.errors.values()))[0] if form.errors else 'Please check product fields.'
         messages.error(request, f'Could not add product: {first_err}')
-    return redirect('admin_dashboard')
+    return _admin_redirect(request)
 
 
 @role_required([User.Role.ADMIN], login_url='admin_login')
@@ -260,13 +267,13 @@ def admin_update_product(request, product_id):
             raise ValueError('Negative values are not allowed.')
     except (InvalidOperation, ValueError):
         messages.error(request, f'Invalid price or stock for {product.name}.')
-        return redirect('admin_dashboard')
+        return _admin_redirect(request)
 
     product.price = price.quantize(Decimal('0.01'))
     product.stock_qty = stock_qty
     product.save(update_fields=['price', 'stock_qty'])
     messages.success(request, f'Updated {product.name} — ₹{product.price}, stock {product.stock_qty}.')
-    return redirect('admin_dashboard')
+    return _admin_redirect(request)
 
 
 @role_required([User.Role.ADMIN], login_url='admin_login')
@@ -277,7 +284,7 @@ def admin_toggle_product(request, product_id):
     product.save(update_fields=['is_active'])
     state = 'visible in store' if product.is_active else 'hidden from store'
     messages.success(request, f'{product.name} is now {state}.')
-    return redirect('admin_dashboard')
+    return _admin_redirect(request)
 
 
 @role_required([User.Role.ADMIN], login_url='admin_login')
@@ -287,8 +294,8 @@ def admin_update_order_status(request, order_id):
     new_status = request.POST.get('status', '').strip()
     if new_status not in dict(Order.Status.choices):
         messages.error(request, 'Invalid order status.')
-        return redirect('admin_dashboard')
+        return _admin_redirect(request)
     order.status = new_status
     order.save(update_fields=['status'])
     messages.success(request, f'Order {order.order_number} marked as {order.get_status_display()}.')
-    return redirect('admin_dashboard')
+    return _admin_redirect(request)

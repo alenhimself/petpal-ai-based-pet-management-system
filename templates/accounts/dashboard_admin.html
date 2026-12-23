@@ -8,356 +8,574 @@
     <!-- Left Navigation Rail -->
     <aside class="pp-sidebar pp-reveal">
       <div class="px-2 pb-3 mb-2" style="border-bottom: 1px solid var(--border-hairline);">
-        <div class="fw-semibold text-truncate" style="font-size: 0.92rem;">{{ user.username }}</div>
+        <div class="fw-semibold text-truncate" style="font-size: 0.92rem;">{{ user.email|default:user.username }}</div>
         <div class="pp-muted text-truncate" style="font-size: 0.76rem;">Administrator</div>
       </div>
 
-      <div class="pp-side-group">Control Panel</div>
+      <div class="pp-side-group">Workspace</div>
       <nav class="d-flex flex-column gap-1">
-        <a href="#approvals" class="pp-side-item active">Doctor Approvals</a>
-        <a href="#inventory" class="pp-side-item">Store Inventory</a>
-        <a href="#add-product" class="pp-side-item">Add Product</a>
-        <a href="#orders" class="pp-side-item">Customer Orders</a>
-        <a href="#transactions" class="pp-side-item">Transactions</a>
-        <a href="#owners" class="pp-side-item">Pet Owners</a>
+        <a href="{% url 'admin_dashboard' %}?tab=overview" class="pp-side-item {% if active_tab == 'overview' %}active{% endif %}">
+          <span>Overview &amp; Analytics</span>
+        </a>
+        <a href="{% url 'admin_dashboard' %}?tab=doctors" class="pp-side-item {% if active_tab == 'doctors' %}active{% endif %}">
+          <span>Veterinarians</span>
+          {% if pending_doctors %}<span class="pp-pill pp-pill-warn tabular-nums">{{ pending_doctors }}</span>{% endif %}
+        </a>
+        <a href="{% url 'admin_dashboard' %}?tab=store" class="pp-side-item {% if active_tab == 'store' %}active{% endif %}">
+          <span>Store &amp; Inventory</span>
+          {% if low_stock_products %}<span class="pp-pill pp-pill-muted tabular-nums">{{ low_stock_products }} low</span>{% endif %}
+        </a>
+        <a href="{% url 'admin_dashboard' %}?tab=orders" class="pp-side-item {% if active_tab == 'orders' %}active{% endif %}">
+          <span>Orders &amp; Receipts</span>
+          {% if total_orders %}<span class="pp-pill pp-pill-muted tabular-nums">{{ total_orders }}</span>{% endif %}
+        </a>
+        <a href="{% url 'admin_dashboard' %}?tab=users" class="pp-side-item {% if active_tab == 'users' %}active{% endif %}">
+          <span>Users &amp; Pets</span>
+          <span class="pp-pill pp-pill-muted tabular-nums">{{ total_owners }}</span>
+        </a>
+      </nav>
+
+      <div class="pp-side-group mt-2">System</div>
+      <nav class="d-flex flex-column gap-1">
+        <a href="{% url 'store_catalog' %}" class="pp-side-item">Open Storefront</a>
         <a href="/dj-admin/" class="pp-side-item">Database Admin</a>
       </nav>
     </aside>
 
     <!-- Main Content -->
     <div class="d-flex flex-column gap-4">
+      <!-- Top Header -->
       <div class="pp-card pp-reveal d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div>
           <h1 class="pp-heading h2 mb-1">Admin Dashboard</h1>
-          <p class="pp-muted small mb-0">Approve veterinarians, manage pet food prices &amp; stock, and update customer orders.</p>
+          <p class="pp-muted small mb-0">
+            {% if active_tab == 'overview' %}
+              Live user demographics, breed distribution, inventory health, and revenue.
+            {% elif active_tab == 'doctors' %}
+              Review veterinarian applications, verify specializations, and approve clinic access.
+            {% elif active_tab == 'store' %}
+              Update pet food &amp; accessory prices, manage stock levels, or publish new items.
+            {% elif active_tab == 'orders' %}
+              Update delivery statuses and inspect transaction receipts.
+            {% else %}
+              View registered pet owners, signup locations, and pet profiles.
+            {% endif %}
+          </p>
         </div>
-        <div class="d-flex gap-2 align-self-start align-self-md-center">
-          <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-secondary pp-btn-sm">View Store</a>
+
+        <div class="pp-seg-tabs align-self-start align-self-md-center flex-wrap">
+          <a href="{% url 'admin_dashboard' %}?tab=overview" class="pp-seg-tab {% if active_tab == 'overview' %}active{% endif %}">Analytics</a>
+          <a href="{% url 'admin_dashboard' %}?tab=doctors" class="pp-seg-tab {% if active_tab == 'doctors' %}active{% endif %}">Doctors</a>
+          <a href="{% url 'admin_dashboard' %}?tab=store" class="pp-seg-tab {% if active_tab == 'store' %}active{% endif %}">Store</a>
+          <a href="{% url 'admin_dashboard' %}?tab=orders" class="pp-seg-tab {% if active_tab == 'orders' %}active{% endif %}">Orders</a>
+          <a href="{% url 'admin_dashboard' %}?tab=users" class="pp-seg-tab {% if active_tab == 'users' %}active{% endif %}">Users</a>
         </div>
       </div>
 
-      <!-- Summary Metrics -->
-      <div class="row g-3">
-        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 40ms;">
-          <div class="pp-card h-100">
-            <div class="pp-stat-label mb-2">Pet Owners</div>
-            <div class="pp-stat-value tabular-nums">{{ total_owners }}</div>
+      {% if active_tab == 'overview' %}
+        <!-- Pending Doctors Alert -->
+        {% if pending_doctors %}
+          <div class="pp-alert pp-reveal d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" style="border-color: rgba(245, 158, 11, 0.35);">
+            <div>
+              <strong>{{ pending_doctors }} veterinarian{{ pending_doctors|pluralize }}</strong> waiting for approval before accessing clinic tools.
+            </div>
+            <a href="{% url 'admin_dashboard' %}?tab=doctors" class="pp-btn pp-btn-primary pp-btn-sm">Review Applications</a>
           </div>
-        </div>
-        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 80ms;">
-          <div class="pp-card h-100">
-            <div class="pp-stat-label mb-2">Pending Doctors</div>
-            <div class="pp-stat-value tabular-nums">{{ pending_doctors }}</div>
-          </div>
-        </div>
-        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 120ms;">
-          <div class="pp-card h-100">
-            <div class="pp-stat-label mb-2">Active Products</div>
-            <div class="pp-stat-value tabular-nums">{{ active_products }}</div>
-            <div class="pp-muted small mt-1">{{ low_stock_products }} low stock</div>
-          </div>
-        </div>
-        <div class="col-6 col-xl-3 pp-reveal" style="--delay: 160ms;">
-          <div class="pp-card h-100">
-            <div class="pp-stat-label mb-2">Store Revenue</div>
-            <div class="pp-stat-value tabular-nums">&#8377;{{ store_revenue }}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 1. Veterinarian Approvals -->
-      <div id="approvals" class="pp-card pp-reveal" style="--delay: 180ms;">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h2 class="pp-heading h5 mb-0">Veterinarian Approvals</h2>
-          <span class="pp-pill pp-pill-muted tabular-nums">{{ approved_doctors }}/{{ total_doctors }} approved</span>
-        </div>
-        {% if doctors %}
-          <div class="table-responsive">
-            <table class="pp-table">
-              <thead>
-                <tr>
-                  <th>Doctor</th>
-                  <th>Specialization</th>
-                  <th>Fee</th>
-                  <th>Status</th>
-                  <th class="text-end">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for doc in doctors %}
-                  <tr>
-                    <td>
-                      <div class="fw-semibold">{{ doc }}</div>
-                      <div class="pp-muted small">{{ doc.user.email }}</div>
-                    </td>
-                    <td>{{ doc.specialization }}</td>
-                    <td class="tabular-nums">&#8377;{{ doc.consultation_fee }}</td>
-                    <td>
-                      {% if doc.is_approved %}
-                        <span class="pp-pill pp-pill-ok">Approved</span>
-                      {% else %}
-                        <span class="pp-pill pp-pill-warn">Pending</span>
-                      {% endif %}
-                    </td>
-                    <td class="text-end">
-                      <form method="post" action="{% url 'toggle_doctor_approval' doc.pk %}" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="pp-btn {% if doc.is_approved %}pp-btn-secondary{% else %}pp-btn-primary{% endif %} pp-btn-sm">
-                          {% if doc.is_approved %}Revoke{% else %}Approve{% endif %}
-                        </button>
-                      </form>
-                    </td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <p class="pp-muted small mb-0">No veterinarian applications yet.</p>
         {% endif %}
-      </div>
 
-      <!-- 2. Store Catalog & Inline Price / Stock Control -->
-      <div id="inventory" class="pp-card pp-reveal" style="--delay: 200ms;">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <div>
-            <h2 class="pp-heading h5 mb-0">Store Catalog &amp; Inventory</h2>
-            <p class="pp-muted small mb-0">Update product prices (&#8377;), adjust stock quantities, or hide items from the storefront.</p>
+        <!-- Top KPIs -->
+        <div class="row g-3">
+          <div class="col-6 col-xl-3 pp-reveal" style="--delay: 40ms;">
+            <div class="pp-card h-100">
+              <div class="pp-stat-label mb-2">Pet Owners</div>
+              <div class="pp-stat-value tabular-nums">{{ total_owners }}</div>
+            </div>
           </div>
-          <a href="#add-product" class="pp-btn pp-btn-primary pp-btn-sm">+ Add Product</a>
+          <div class="col-6 col-xl-3 pp-reveal" style="--delay: 80ms;">
+            <div class="pp-card h-100">
+              <div class="pp-stat-label mb-2">Registered Pets</div>
+              <div class="pp-stat-value tabular-nums">{{ total_pets }}</div>
+              <div class="pp-muted small mt-1 tabular-nums">{{ dog_count }} dogs &middot; {{ cat_count }} cats</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3 pp-reveal" style="--delay: 120ms;">
+            <div class="pp-card h-100">
+              <div class="pp-stat-label mb-2">Pending Doctors</div>
+              <div class="pp-stat-value tabular-nums">{{ pending_doctors }}</div>
+              <div class="pp-muted small mt-1 tabular-nums">{{ approved_doctors }} approved</div>
+            </div>
+          </div>
+          <div class="col-6 col-xl-3 pp-reveal" style="--delay: 160ms;">
+            <div class="pp-card h-100">
+              <div class="pp-stat-label mb-2">Store Revenue</div>
+              <div class="pp-stat-value tabular-nums">&#8377;{{ store_revenue }}</div>
+              <div class="pp-muted small mt-1 tabular-nums">{{ total_orders }} orders</div>
+            </div>
+          </div>
         </div>
 
-        {% if products %}
-          <div class="table-responsive">
-            <table class="pp-table">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Category</th>
-                  <th>Price (&#8377;) &amp; Stock</th>
-                  <th>Visibility</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for product in products %}
-                  <tr>
-                    <td>
-                      <div class="fw-semibold">{{ product.name }}</div>
-                      <div class="pp-muted small">
-                        {{ product.brand|default:"Petpal" }}{% if product.pack_size %} &middot; {{ product.pack_size }}{% endif %}
+        <!-- 2x2 Analytics Grid -->
+        <div class="row g-3">
+          <!-- 1. Dog / Cat & Top Breeds -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 180ms;">
+            <div class="pp-card h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="pp-heading h5 mb-0">Pet Breeds &amp; Species</h2>
+                <span class="pp-pill pp-pill-muted tabular-nums">{{ total_pets }} total</span>
+              </div>
+
+              {% if total_pets %}
+                <div class="mb-4">
+                  <div class="d-flex justify-content-between small mb-1">
+                    <span class="fw-medium">Dogs ({{ dog_pct }}%)</span>
+                    <span class="pp-muted">Cats ({{ cat_pct }}%)</span>
+                  </div>
+                  <div class="pp-bar-track d-flex">
+                    <div class="pp-bar-fill" style="width: {{ dog_pct }}%; border-radius: 0;"></div>
+                    <div class="pp-bar-fill pp-bar-fill-ok" style="width: {{ cat_pct }}%; border-radius: 0;"></div>
+                  </div>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                  {% for item in top_breeds %}
+                    <div>
+                      <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-medium">{{ item.label }}</span>
+                        <span class="tabular-nums pp-muted">{{ item.count }}</span>
                       </div>
-                    </td>
-                    <td>
-                      <span class="pp-pill pp-pill-muted">{{ product.get_category_display }}</span>
-                    </td>
-                    <td>
-                      <form method="post" action="{% url 'admin_update_product' product.pk %}" class="d-flex flex-wrap align-items-center gap-2 m-0">
-                        {% csrf_token %}
-                        <input
-                          type="number"
-                          name="price"
-                          value="{{ product.price }}"
-                          step="0.01"
-                          min="0"
-                          class="pp-input py-1 px-2 tabular-nums"
-                          style="width: 105px;"
-                          aria-label="Price"
-                        />
-                        <input
-                          type="number"
-                          name="stock_qty"
-                          value="{{ product.stock_qty }}"
-                          min="0"
-                          class="pp-input py-1 px-2 tabular-nums"
-                          style="width: 78px;"
-                          aria-label="Stock quantity"
-                        />
-                        <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm">Save</button>
-                      </form>
-                    </td>
-                    <td>
-                      <form method="post" action="{% url 'admin_toggle_product' product.pk %}" class="m-0">
-                        {% csrf_token %}
-                        <button type="submit" class="pp-btn {% if product.is_active %}pp-btn-secondary{% else %}pp-btn-primary{% endif %} pp-btn-sm">
-                          {% if product.is_active %}Visible{% else %}Hidden{% endif %}
-                        </button>
-                      </form>
-                    </td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+                      <div class="pp-bar-track">
+                        <div class="pp-bar-fill" style="width: {{ item.pct }}%;"></div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="pp-muted small mb-0">No pets registered yet. Breed analytics will populate automatically as owners add pets.</p>
+              {% endif %}
+            </div>
           </div>
-        {% else %}
-          <p class="pp-muted small mb-0">No store products yet.</p>
-        {% endif %}
-      </div>
 
-      <!-- 3. Add New Product -->
-      <div id="add-product" class="pp-card pp-reveal" style="--delay: 220ms;">
-        <h2 class="pp-heading h5 mb-3">Add New Store Product</h2>
-        <form method="post" action="{% url 'admin_add_product' %}" enctype="multipart/form-data">
-          {% csrf_token %}
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="pp-label" for="{{ product_form.name.id_for_label }}">Product name</label>
-              {{ product_form.name }}
+          <!-- 2. Top User Signup Locations -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 200ms;">
+            <div class="pp-card h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="pp-heading h5 mb-0">Top User Locations</h2>
+                <span class="pp-pill pp-pill-muted tabular-nums">{{ total_owners }} owners</span>
+              </div>
+
+              {% if top_locations %}
+                <div class="d-flex flex-column gap-3">
+                  {% for loc in top_locations %}
+                    <div>
+                      <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-medium">{{ loc.label }}</span>
+                        <span class="tabular-nums pp-muted">{{ loc.count }} user{{ loc.count|pluralize }}</span>
+                      </div>
+                      <div class="pp-bar-track">
+                        <div class="pp-bar-fill pp-bar-fill-muted" style="width: {{ loc.pct }}%;"></div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="pp-muted small mb-0">No owner signups recorded yet.</p>
+              {% endif %}
             </div>
-            <div class="col-md-3">
-              <label class="pp-label" for="{{ product_form.brand.id_for_label }}">Brand</label>
-              {{ product_form.brand }}
-            </div>
-            <div class="col-md-3">
-              <label class="pp-label" for="{{ product_form.pack_size.id_for_label }}">Pack size</label>
-              {{ product_form.pack_size }}
-            </div>
-            <div class="col-sm-6 col-md-3">
-              <label class="pp-label" for="{{ product_form.category.id_for_label }}">Category</label>
-              {{ product_form.category }}
-            </div>
-            <div class="col-sm-6 col-md-3">
-              <label class="pp-label" for="{{ product_form.pet_type.id_for_label }}">For pet</label>
-              {{ product_form.pet_type }}
-            </div>
-            <div class="col-sm-6 col-md-3">
-              <label class="pp-label" for="{{ product_form.price.id_for_label }}">Price (&#8377;)</label>
-              {{ product_form.price }}
-            </div>
-            <div class="col-sm-6 col-md-3">
-              <label class="pp-label" for="{{ product_form.stock_qty.id_for_label }}">Initial stock</label>
-              {{ product_form.stock_qty }}
-            </div>
-            <div class="col-md-8">
-              <label class="pp-label" for="{{ product_form.description.id_for_label }}">Description</label>
-              {{ product_form.description }}
-            </div>
-            <div class="col-md-4">
-              <label class="pp-label" for="{{ product_form.image.id_for_label }}">Product image (optional)</label>
-              {{ product_form.image }}
-              <div class="form-check mt-2">
-                {{ product_form.is_active }}
-                <label class="form-check-label small" for="{{ product_form.is_active.id_for_label }}">Show immediately in store</label>
+          </div>
+
+          <!-- 3. Top Selling Products & Low Stock -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 220ms;">
+            <div class="pp-card h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="pp-heading h5 mb-0">Store Performance</h2>
+                <a href="{% url 'admin_dashboard' %}?tab=store" class="pp-link small">Manage &rsaquo;</a>
+              </div>
+
+              {% if top_selling %}
+                <div class="d-flex flex-column gap-3 mb-4">
+                  {% for item in top_selling %}
+                    <div>
+                      <div class="d-flex justify-content-between small mb-1">
+                        <span class="fw-medium text-truncate me-2">{{ item.product__name }}</span>
+                        <span class="tabular-nums pp-muted flex-shrink-0">{{ item.units }} sold &middot; &#8377;{{ item.rev }}</span>
+                      </div>
+                      <div class="pp-bar-track">
+                        <div class="pp-bar-fill pp-bar-fill-ok" style="width: {{ item.pct }}%;"></div>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="pp-muted small mb-3">No store sales yet — top-selling items will appear here after the first checkout.</p>
+              {% endif %}
+
+              <div class="pt-3" style="border-top: 1px solid var(--border-hairline);">
+                <div class="pp-stat-label mb-2">Stock Alerts (&le; 5 left)</div>
+                {% if low_stock_list %}
+                  <div class="d-flex flex-column gap-2">
+                    {% for item in low_stock_list %}
+                      <div class="d-flex justify-content-between small">
+                        <span class="text-truncate me-2">{{ item.name }}</span>
+                        <span class="pp-pill pp-pill-warn tabular-nums">{{ item.stock_qty }} left</span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <span class="pp-pill pp-pill-ok">All {{ active_products }} products well stocked</span>
+                {% endif %}
               </div>
             </div>
           </div>
-          <button type="submit" class="pp-btn pp-btn-primary mt-3">Add Product</button>
-        </form>
-      </div>
 
-      <!-- 4. Customer Orders Control -->
-      <div id="orders" class="pp-card pp-reveal" style="--delay: 240ms;">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h2 class="pp-heading h5 mb-0">Customer Orders</h2>
-          <span class="pp-pill pp-pill-muted tabular-nums">{{ orders|length }} recent</span>
+          <!-- 4. Order Status Breakdown -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 240ms;">
+            <div class="pp-card h-100">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="pp-heading h5 mb-0">Order Pipeline</h2>
+                <a href="{% url 'admin_dashboard' %}?tab=orders" class="pp-link small">View orders &rsaquo;</a>
+              </div>
+
+              <div class="row g-2 mb-3">
+                {% for label, count in order_status_counts.items %}
+                  <div class="col-6">
+                    <div class="p-3 rounded-4" style="background: var(--bg-canvas);">
+                      <div class="pp-stat-label">{{ label }}</div>
+                      <div class="pp-heading h3 mb-0 tabular-nums">{{ count }}</div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              <div class="pp-muted small">
+                Active catalog: <strong class="tabular-nums">{{ active_products }}</strong> visible products.
+              </div>
+            </div>
+          </div>
         </div>
-        {% if orders %}
-          <div class="table-responsive">
-            <table class="pp-table">
-              <thead>
-                <tr>
-                  <th>Order #</th>
-                  <th>Owner</th>
-                  <th>Total</th>
-                  <th>Update Status</th>
-                  <th class="text-end">Receipt</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for order in orders %}
-                  <tr>
-                    <td class="fw-semibold tabular-nums">{{ order.order_number }}</td>
-                    <td>{{ order.owner.full_name }}</td>
-                    <td class="tabular-nums">&#8377;{{ order.total_amount }}</td>
-                    <td>
-                      <form method="post" action="{% url 'admin_update_order_status' order.pk %}" class="d-flex align-items-center gap-2 m-0">
-                        {% csrf_token %}
-                        <select name="status" class="pp-input py-1 px-2" style="width: 135px;">
-                          {% for val, label in order_statuses %}
-                            <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
-                          {% endfor %}
-                        </select>
-                        <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm">Update</button>
-                      </form>
-                    </td>
-                    <td class="text-end">
-                      <a href="{% url 'store_order_detail' order.order_number %}" class="pp-link small">View</a>
-                    </td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        {% else %}
-          <p class="pp-muted small mb-0">No customer orders placed yet.</p>
-        {% endif %}
-      </div>
 
-      <!-- 5. Transaction Log -->
-      <div id="transactions" class="pp-card pp-reveal" style="--delay: 260ms;">
-        <h2 class="pp-heading h5 mb-3">Recent Transactions</h2>
-        {% if transactions %}
-          <div class="table-responsive">
-            <table class="pp-table">
-              <thead>
-                <tr>
-                  <th>Receipt #</th>
-                  <th>Owner</th>
-                  <th>Type</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for txn in transactions %}
-                  <tr>
-                    <td class="fw-semibold tabular-nums">{{ txn.receipt_no }}</td>
-                    <td>{{ txn.owner.full_name }}</td>
-                    <td>{{ txn.get_ref_type_display }}</td>
-                    <td class="tabular-nums">&#8377;{{ txn.amount }}</td>
-                    <td><span class="pp-pill pp-pill-ok">{{ txn.get_status_display }}</span></td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+      {% elif active_tab == 'doctors' %}
+        <!-- Veterinarian Approvals -->
+        <div class="pp-card pp-reveal">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="pp-heading h5 mb-0">Veterinarian Applications</h2>
+            <span class="pp-pill pp-pill-muted tabular-nums">{{ approved_doctors }}/{{ total_doctors }} approved</span>
           </div>
-        {% else %}
-          <p class="pp-muted small mb-0">No transactions recorded yet.</p>
-        {% endif %}
-      </div>
-
-      <!-- 6. Registered Pet Owners -->
-      <div id="owners" class="pp-card pp-reveal" style="--delay: 280ms;">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-          <h2 class="pp-heading h5 mb-0">Registered Pet Owners</h2>
-          <span class="pp-pill pp-pill-muted tabular-nums">{{ total_owners }}</span>
+          {% if doctors %}
+            <div class="table-responsive">
+              <table class="pp-table">
+                <thead>
+                  <tr>
+                    <th>Doctor</th>
+                    <th>Specialization</th>
+                    <th>Phone</th>
+                    <th>Fee</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for doc in doctors %}
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">{{ doc }}</div>
+                        <div class="pp-muted small">{{ doc.user.email }}</div>
+                      </td>
+                      <td>{{ doc.specialization }}</td>
+                      <td class="tabular-nums">{{ doc.phone|default:"—" }}</td>
+                      <td class="tabular-nums">&#8377;{{ doc.consultation_fee }}</td>
+                      <td>
+                        {% if doc.is_approved %}
+                          <span class="pp-pill pp-pill-ok">Approved</span>
+                        {% else %}
+                          <span class="pp-pill pp-pill-warn">Pending</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">
+                        <form method="post" action="{% url 'toggle_doctor_approval' doc.pk %}" class="m-0">
+                          {% csrf_token %}
+                          <input type="hidden" name="tab" value="doctors" />
+                          <button type="submit" class="pp-btn {% if doc.is_approved %}pp-btn-secondary{% else %}pp-btn-primary{% endif %} pp-btn-sm">
+                            {% if doc.is_approved %}Revoke{% else %}Approve{% endif %}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="pp-muted small mb-0">No veterinarian applications yet.</p>
+          {% endif %}
         </div>
-        {% if owners %}
-          <div class="table-responsive">
-            <table class="pp-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Username</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for owner in owners %}
-                  <tr>
-                    <td class="fw-semibold">{{ owner.full_name }}</td>
-                    <td class="pp-muted">{{ owner.user.username }}</td>
-                    <td>{{ owner.user.email }}</td>
-                    <td class="tabular-nums">{{ owner.phone|default:"—" }}</td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
+
+      {% elif active_tab == 'store' %}
+        <!-- Add Product Form -->
+        <div class="pp-card pp-reveal">
+          <h2 class="pp-heading h5 mb-3">Add New Store Product</h2>
+          <form method="post" action="{% url 'admin_add_product' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="tab" value="store" />
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="pp-label" for="{{ product_form.name.id_for_label }}">Product name</label>
+                {{ product_form.name }}
+              </div>
+              <div class="col-md-3">
+                <label class="pp-label" for="{{ product_form.brand.id_for_label }}">Brand</label>
+                {{ product_form.brand }}
+              </div>
+              <div class="col-md-3">
+                <label class="pp-label" for="{{ product_form.pack_size.id_for_label }}">Pack size</label>
+                {{ product_form.pack_size }}
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label class="pp-label" for="{{ product_form.category.id_for_label }}">Category</label>
+                {{ product_form.category }}
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label class="pp-label" for="{{ product_form.pet_type.id_for_label }}">For pet</label>
+                {{ product_form.pet_type }}
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label class="pp-label" for="{{ product_form.price.id_for_label }}">Price (&#8377;)</label>
+                {{ product_form.price }}
+              </div>
+              <div class="col-sm-6 col-md-3">
+                <label class="pp-label" for="{{ product_form.stock_qty.id_for_label }}">Initial stock</label>
+                {{ product_form.stock_qty }}
+              </div>
+              <div class="col-md-8">
+                <label class="pp-label" for="{{ product_form.description.id_for_label }}">Description</label>
+                {{ product_form.description }}
+              </div>
+              <div class="col-md-4">
+                <label class="pp-label" for="{{ product_form.image.id_for_label }}">Product image (optional)</label>
+                {{ product_form.image }}
+                <div class="form-check mt-2">
+                  {{ product_form.is_active }}
+                  <label class="form-check-label small" for="{{ product_form.is_active.id_for_label }}">Show immediately in store</label>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="pp-btn pp-btn-primary mt-3">Add Product</button>
+          </form>
+        </div>
+
+        <!-- Inline Store Inventory Table -->
+        <div class="pp-card pp-reveal" style="--delay: 60ms;">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="pp-heading h5 mb-0">Catalog &amp; Inventory Control</h2>
+            <span class="pp-pill pp-pill-muted tabular-nums">{{ products|length }} items</span>
           </div>
-        {% else %}
-          <p class="pp-muted small mb-0">No pet owners registered yet.</p>
-        {% endif %}
-      </div>
+          {% if products %}
+            <div class="table-responsive">
+              <table class="pp-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price (&#8377;) &amp; Stock</th>
+                    <th>Visibility</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for product in products %}
+                    <tr>
+                      <td>
+                        <div class="fw-semibold">{{ product.name }}</div>
+                        <div class="pp-muted small">
+                          {{ product.brand|default:"Petpal" }}{% if product.pack_size %} &middot; {{ product.pack_size }}{% endif %}
+                        </div>
+                      </td>
+                      <td><span class="pp-pill pp-pill-muted">{{ product.get_category_display }}</span></td>
+                      <td>
+                        <form method="post" action="{% url 'admin_update_product' product.pk %}" class="d-flex flex-wrap align-items-center gap-2 m-0">
+                          {% csrf_token %}
+                          <input type="hidden" name="tab" value="store" />
+                          <input type="number" name="price" value="{{ product.price }}" step="0.01" min="0" class="pp-input py-1 px-2 tabular-nums" style="width: 105px;" aria-label="Price" />
+                          <input type="number" name="stock_qty" value="{{ product.stock_qty }}" min="0" class="pp-input py-1 px-2 tabular-nums" style="width: 78px;" aria-label="Stock quantity" />
+                          <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm">Save</button>
+                        </form>
+                      </td>
+                      <td>
+                        <form method="post" action="{% url 'admin_toggle_product' product.pk %}" class="m-0">
+                          {% csrf_token %}
+                          <input type="hidden" name="tab" value="store" />
+                          <button type="submit" class="pp-btn {% if product.is_active %}pp-btn-secondary{% else %}pp-btn-primary{% endif %} pp-btn-sm">
+                            {% if product.is_active %}Visible{% else %}Hidden{% endif %}
+                          </button>
+                        </form>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="pp-muted small mb-0">No store products yet.</p>
+          {% endif %}
+        </div>
+
+      {% elif active_tab == 'orders' %}
+        <!-- Customer Orders -->
+        <div class="pp-card pp-reveal">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="pp-heading h5 mb-0">Customer Orders</h2>
+            <span class="pp-pill pp-pill-muted tabular-nums">{{ total_orders }} total</span>
+          </div>
+          {% if orders %}
+            <div class="table-responsive">
+              <table class="pp-table">
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Owner</th>
+                    <th>Total</th>
+                    <th>Update Status</th>
+                    <th class="text-end">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for order in orders %}
+                    <tr>
+                      <td class="fw-semibold tabular-nums">{{ order.order_number }}</td>
+                      <td>{{ order.owner.full_name }}</td>
+                      <td class="tabular-nums">&#8377;{{ order.total_amount }}</td>
+                      <td>
+                        <form method="post" action="{% url 'admin_update_order_status' order.pk %}" class="d-flex align-items-center gap-2 m-0">
+                          {% csrf_token %}
+                          <input type="hidden" name="tab" value="orders" />
+                          <select name="status" class="pp-input py-1 px-2" style="width: 135px;">
+                            {% for val, label in order_statuses %}
+                              <option value="{{ val }}" {% if order.status == val %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                          </select>
+                          <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm">Update</button>
+                        </form>
+                      </td>
+                      <td class="text-end">
+                        <a href="{% url 'store_order_detail' order.order_number %}" class="pp-link small">View</a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="pp-muted small mb-0">No customer orders placed yet.</p>
+          {% endif %}
+        </div>
+
+        <!-- Transactions -->
+        <div class="pp-card pp-reveal" style="--delay: 60ms;">
+          <h2 class="pp-heading h5 mb-3">Recent Transactions</h2>
+          {% if transactions %}
+            <div class="table-responsive">
+              <table class="pp-table">
+                <thead>
+                  <tr>
+                    <th>Receipt #</th>
+                    <th>Owner</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for txn in transactions %}
+                    <tr>
+                      <td class="fw-semibold tabular-nums">{{ txn.receipt_no }}</td>
+                      <td>{{ txn.owner.full_name }}</td>
+                      <td>{{ txn.get_ref_type_display }}</td>
+                      <td class="tabular-nums">&#8377;{{ txn.amount }}</td>
+                      <td><span class="pp-pill pp-pill-ok">{{ txn.get_status_display }}</span></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="pp-muted small mb-0">No transactions recorded yet.</p>
+          {% endif %}
+        </div>
+
+      {% else %}
+        <!-- Registered Owners -->
+        <div class="pp-card pp-reveal">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="pp-heading h5 mb-0">Registered Pet Owners</h2>
+            <span class="pp-pill pp-pill-muted tabular-nums">{{ total_owners }}</span>
+          </div>
+          {% if owners %}
+            <div class="table-responsive">
+              <table class="pp-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                    <th>Pets</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for owner in owners %}
+                    <tr>
+                      <td class="fw-semibold">{{ owner.full_name }}</td>
+                      <td>{{ owner.user.email }}</td>
+                      <td class="tabular-nums">{{ owner.phone|default:"—" }}</td>
+                      <td class="pp-muted small">{{ owner.address|default:"—" }}</td>
+                      <td class="tabular-nums fw-semibold">{{ owner.pet_total }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="pp-muted small mb-0">No pet owners registered yet.</p>
+          {% endif %}
+        </div>
+
+        <!-- Registered Pets -->
+        <div class="pp-card pp-reveal" style="--delay: 60ms;">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="pp-heading h5 mb-0">Registered Pets</h2>
+            <span class="pp-pill pp-pill-muted tabular-nums">{{ total_pets }}</span>
+          </div>
+          {% if pets %}
+            <div class="table-responsive">
+              <table class="pp-table">
+                <thead>
+                  <tr>
+                    <th>Pet</th>
+                    <th>Owner</th>
+                    <th>Species</th>
+                    <th>Breed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for pet in pets %}
+                    <tr>
+                      <td class="fw-semibold">{{ pet.name }}</td>
+                      <td>{{ pet.owner.full_name }}</td>
+                      <td>{{ pet.get_species_display }}</td>
+                      <td>
+                        {% if pet.breed %}
+                          {{ pet.breed }}
+                        {% else %}
+                          <span class="pp-pill pp-pill-accent">Pending Breed AI</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="pp-muted small mb-0">No pets added yet.</p>
+          {% endif %}
+        </div>
+      {% endif %}
     </div>
   </div>
 </section>

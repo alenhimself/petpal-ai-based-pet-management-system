@@ -192,31 +192,109 @@ def doctor_dashboard(request):
     return render(request, 'accounts/dashboard_doctor.html', {'profile': profile})
 
 
+def _extract_location_label(address):
+    raw = (address or '').strip()
+    if not raw:
+        return 'Not specified'
+    main = raw.rsplit(' - ', 1)[0].strip()
+    parts = [p.strip() for p in main.split(',') if p.strip()]
+    if len(parts) >= 3:
+        return f'{parts[-2]}, {parts[-1]}'
+    if len(parts) == 2:
+        return parts[-1]
+    return parts[0] if parts else 'Not specified'
+
+
 @role_required([User.Role.ADMIN], login_url='admin_login')
 def admin_dashboard(request):
+    from collections import Counter
+    from django.db.models import Count, F
+    from django.urls import reverse
+    from pets.models import Pet
     from store.forms import ProductForm
-    from store.models import Order, Product, Transaction
+    from store.models import Order, OrderItem, Product, Transaction
+
+    active_tab = request.GET.get('tab', 'overview').strip()
+    valid_tabs = {'overview', 'doctors', 'store', 'orders', 'users'}
+    if active_tab not in valid_tabs:
+        active_tab = 'overview'
 
     doctors = DoctorProfile.objects.select_related('user').order_by('is_approved', '-created_at')
-    owners = OwnerProfile.objects.select_related('user').order_by('-created_at')
+    owners = list(OwnerProfile.objects.select_related('user').annotate(pet_total=Count('pets')).order_by('-created_at'))
+    pets_qs = Pet.objects.select_related('owner').all()
     products = Product.objects.all()
-    orders = Order.objects.select_related('owner', 'transaction').prefetch_related('items__product')[:20]
-    transactions = Transaction.objects.select_related('owner', 'order')[:20]
+    orders = Order.objects.select_related('owner', 'transaction').prefetch_related('items__product')[:25]
+    transactions = Transaction.objects.select_related('owner', 'order')[:25]
     revenue = Transaction.objects.filter(status=Transaction.Status.PAID).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
+    # Pet & Breed Analytics
+    total_pets = pets_qs.count()
+    dog_count = pets_qs.filter(species=Pet.Species.DOG).count()
+    cat_count = pets_qs.filter(species=Pet.Species.CAT).count()
+    dog_pct = round((dog_count / total_pets) * 100) if total_pets else 0
+    cat_pct = (100 - dog_pct) if total_pets else 0
+
+    breed_counter = Counter()
+    for pet in pets_qs:
+        label = pet.breed.strip() if pet.breed and pet.breed.strip() else f'{pet.get_species_display()} · Breed pending AI'
+        breed_counter[label] += 1
+    max_breed = max(breed_counter.values(), default=1)
+    top_breeds = [
+        {'label': name, 'count': count, 'pct': round((count / max_breed) * 100)}
+        for name, count in breed_counter.most_common(6)
+    ]
+
+    # Location Analytics
+    loc_counter = Counter(_extract_location_label(o.address) for o in owners)
+    max_loc = max(loc_counter.values(), default=1)
+    top_locations = [
+        {'label': loc, 'count': count, 'pct': round((count / max_loc) * 100)}
+        for loc, count in loc_counter.most_common(6)
+    ]
+
+    # Store & Order Analytics
+    top_selling = list(
+        OrderItem.objects
+        .values('product__name')
+        .annotate(units=Sum('quantity'), rev=Sum(F('quantity') * F('unit_price')))
+        .order_by('-units')[:5]
+    )
+    max_units = max((item['units'] for item in top_selling), default=1)
+    for item in top_selling:
+        item['pct'] = round((item['units'] / max_units) * 100)
+
+    order_status_counts = {
+        label: Order.objects.filter(status=val).count()
+        for val, label in Order.Status.choices
+    }
+    low_stock_list = list(products.filter(stock_qty__lte=5).order_by('stock_qty')[:6])
+
     context = {
+        'active_tab': active_tab,
         'doctors': doctors,
         'owners': owners,
-        'total_owners': owners.count(),
+        'pets': list(pets_qs[:25]),
+        'total_owners': len(owners),
+        'total_pets': total_pets,
+        'dog_count': dog_count,
+        'cat_count': cat_count,
+        'dog_pct': dog_pct,
+        'cat_pct': cat_pct,
+        'top_breeds': top_breeds,
+        'top_locations': top_locations,
         'total_doctors': doctors.count(),
         'pending_doctors': doctors.filter(is_approved=False).count(),
         'approved_doctors': doctors.filter(is_approved=True).count(),
         'products': products,
         'active_products': products.filter(is_active=True).count(),
         'low_stock_products': products.filter(stock_qty__lte=5).count(),
+        'low_stock_list': low_stock_list,
         'product_form': ProductForm(),
         'orders': orders,
+        'total_orders': Order.objects.count(),
         'order_statuses': Order.Status.choices,
+        'order_status_counts': order_status_counts,
+        'top_selling': top_selling,
         'transactions': transactions,
         'store_revenue': revenue,
     }
@@ -227,6 +305,8 @@ def admin_dashboard(request):
 @require_POST
 @transaction.atomic
 def toggle_doctor_approval(request, doctor_id):
+    from django.urls import reverse
+
     doctor_profile = get_object_or_404(DoctorProfile.objects.select_related('user'), pk=doctor_id)
     new_state = not doctor_profile.is_approved
     doctor_profile.is_approved = new_state
@@ -235,4 +315,7 @@ def toggle_doctor_approval(request, doctor_id):
     doctor_profile.user.save(update_fields=['is_approved'])
     status_label = 'approved' if new_state else 'set back to pending'
     messages.success(request, f'{doctor_profile} {status_label}.')
+    tab = request.POST.get('tab', '').strip()
+    if tab in {'overview', 'doctors', 'store', 'orders', 'users'}:
+        return redirect(f"{reverse('admin_dashboard')}?tab={tab}")
     return redirect('admin_dashboard')

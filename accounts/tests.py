@@ -139,3 +139,30 @@ class AccountsAuthTests(TestCase):
         )
         self.assertEqual(ok.status_code, 200)
         self.assertContains(ok, 'Admin Dashboard')
+        self.assertContains(ok, 'Pet Breeds')
+        self.assertContains(ok, 'Top User Locations')
+
+    def test_admin_analytics_and_tabs_render_breed_and_location_stats(self):
+        owner = OwnerProfile.objects.create(
+            user=User.objects.create_user(
+                username='tina',
+                email='tina@example.com',
+                password='SafeOwnerPass!2026',
+                role=User.Role.OWNER,
+                is_approved=True,
+            ),
+            full_name='Tina Jose',
+            address='MG Road, Kochi, Kerala - 682016',
+        )
+        Pet.objects.create(owner=owner, name='Puff', species=Pet.Species.DOG, breed='Toy Poodle')
+        Pet.objects.create(owner=owner, name='Luna', species=Pet.Species.CAT, breed='')
+
+        self.client.force_login(self.admin)
+        overview = self.client.get(reverse('admin_dashboard'), HTTP_HOST='127.0.0.1')
+        self.assertEqual(overview.status_code, 200)
+        self.assertContains(overview, 'Toy Poodle')
+        self.assertContains(overview, 'Kochi, Kerala')
+
+        for tab in ('doctors', 'store', 'orders', 'users'):
+            res = self.client.get(reverse('admin_dashboard'), {'tab': tab}, HTTP_HOST='127.0.0.1')
+            self.assertEqual(res.status_code, 200)
