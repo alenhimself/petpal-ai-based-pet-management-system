@@ -130,9 +130,12 @@ def pending_approval(request):
 
 @role_required([User.Role.OWNER])
 def owner_dashboard(request):
+    from pets.models import Pet
     from store.models import CartItem, Order
 
     profile = OwnerProfile.objects.filter(user=request.user).first()
+    pets = list(Pet.objects.filter(owner=profile)[:6]) if profile else []
+    pet_count = Pet.objects.filter(owner=profile).count() if profile else 0
     recent_orders = (
         Order.objects.filter(owner=profile).select_related('transaction')[:5]
         if profile else []
@@ -144,6 +147,8 @@ def owner_dashboard(request):
     )
     return render(request, 'accounts/dashboard_owner.html', {
         'profile': profile,
+        'pets': pets,
+        'pet_count': pet_count,
         'order_count': order_count,
         'cart_count': cart_count,
         'recent_orders': recent_orders,

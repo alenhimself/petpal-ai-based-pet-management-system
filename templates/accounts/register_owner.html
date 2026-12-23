@@ -5,8 +5,8 @@
 
 {% block content %}
 <section class="container py-5">
-  <div class="mx-auto pp-reveal" style="max-width: 980px;">
-    <div class="pp-auth-sheet" style="grid-template-columns: 0.9fr 1.3fr;">
+  <div class="mx-auto pp-reveal" style="max-width: 1000px;">
+    <div class="pp-auth-sheet" style="grid-template-columns: 0.88fr 1.32fr;">
       <!-- Editorial Left Panel -->
       <aside class="pp-auth-aside">
         <div>
@@ -19,18 +19,18 @@
           </div>
           <h2 class="pp-heading h3 mb-2">Start your pet care workspace.</h2>
           <p class="pp-muted small mb-0">
-            Create an owner account in seconds to add pets, book clinic visits, and shop daily essentials.
+            Sign up with your email, add your pet, book clinic visits, and shop essentials.
           </p>
         </div>
 
         <div class="d-flex flex-column gap-3">
           <div class="pp-auth-point">
             <span class="pp-auth-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             </span>
             <div>
-              <div class="fw-semibold small">Multi-Pet Health Profiles</div>
-              <div class="pp-muted" style="font-size: 0.78rem;">Track vaccinations, breed scans, and prescriptions together.</div>
+              <div class="fw-semibold small">Unsure of your pet's breed?</div>
+              <div class="pp-muted" style="font-size: 0.78rem;">Leave breed blank for now — our AI Breed Detector is coming soon.</div>
             </div>
           </div>
           <div class="pp-auth-point">
@@ -50,7 +50,7 @@
         <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
           <div>
             <h1 class="pp-heading h3 mb-1">Create owner account</h1>
-            <p class="pp-muted small mb-0">Fill in your details to get started.</p>
+            <p class="pp-muted small mb-0">Sign up with your email — no username required.</p>
           </div>
           <div class="pp-seg-tabs align-self-start">
             <a href="{% url 'register_owner' %}" class="pp-seg-tab active">Pet Owner</a>
@@ -67,15 +67,10 @@
           {% endif %}
 
           <div class="row g-3">
-            <div class="col-sm-6">
+            <div class="col-12">
               <label class="pp-label" for="{{ form.full_name.id_for_label }}">Full name</label>
               {{ form.full_name }}
               {% for err in form.full_name.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-sm-6">
-              <label class="pp-label" for="{{ form.username.id_for_label }}">Username</label>
-              {{ form.username }}
-              {% for err in form.username.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
             <div class="col-sm-6">
               <label class="pp-label" for="{{ form.email.id_for_label }}">Email</label>
@@ -87,6 +82,7 @@
               {{ form.phone }}
               {% for err in form.phone.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
+
             <div class="col-12">
               <label class="pp-label" for="{{ form.street.id_for_label }}">Street / House</label>
               {{ form.street }}
@@ -107,6 +103,31 @@
               {{ form.zip_code }}
               {% for err in form.zip_code.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
+
+            <!-- Optional First Pet -->
+            <div class="col-12 pt-2">
+              <div class="p-3 rounded-4" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline);">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="fw-semibold small">Add your pet (optional)</span>
+                  <span class="pp-pill pp-pill-accent" style="font-size: 0.7rem;">Breed AI Coming Soon</span>
+                </div>
+                <div class="row g-2">
+                  <div class="col-sm-4">
+                    <label class="pp-label" for="{{ form.pet_name.id_for_label }}">Pet name</label>
+                    {{ form.pet_name }}
+                  </div>
+                  <div class="col-sm-3">
+                    <label class="pp-label" for="{{ form.pet_species.id_for_label }}">Species</label>
+                    {{ form.pet_species }}
+                  </div>
+                  <div class="col-sm-5">
+                    <label class="pp-label" for="{{ form.pet_breed.id_for_label }}">Breed</label>
+                    {{ form.pet_breed }}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div class="col-sm-6">
               <label class="pp-label" for="{{ form.password1.id_for_label }}">Password</label>
               <div class="pp-input-wrap">

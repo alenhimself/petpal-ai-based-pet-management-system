@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit {{ pet.name }}{% else %}Add Pet{% endif %} &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 pp-reveal">
+      <div class="pp-card p-4 p-md-5">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
+          <div>
+            <h1 class="pp-heading h3 mb-1">{% if is_edit %}Edit {{ pet.name }}{% else %}Add a pet{% endif %}</h1>
+            <p class="pp-muted small mb-0">Unsure of the breed? Leave it blank — AI Breed Detector is coming soon.</p>
+          </div>
+          <a href="{% url 'pet_list' %}" class="pp-link small">&lsaquo; Back</a>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-sm-7">
+              <label class="pp-label" for="{{ form.name.id_for_label }}">Pet name</label>
+              {{ form.name }}
+              {% for err in form.name.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-5">
+              <label class="pp-label" for="{{ form.species.id_for_label }}">Species</label>
+              {{ form.species }}
+              {% for err in form.species.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <div class="d-flex align-items-center justify-content-between">
+                <label class="pp-label" for="{{ form.breed.id_for_label }}">Breed (optional)</label>
+                <span class="pp-pill pp-pill-accent mb-1" style="font-size: 0.68rem;">AI Breed Detector Coming Soon</span>
+              </div>
+              {{ form.breed }}
+              {% for err in form.breed.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.gender.id_for_label }}">Gender</label>
+              {{ form.gender }}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.weight_kg.id_for_label }}">Weight (kg)</label>
+              {{ form.weight_kg }}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.date_of_birth.id_for_label }}">Birth date</label>
+              {{ form.date_of_birth }}
+            </div>
+            <div class="col-12">
+              <label class="pp-label" for="{{ form.photo.id_for_label }}">Pet photo (optional)</label>
+              {{ form.photo }}
+              {% for err in form.photo.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <button type="submit" class="pp-btn pp-btn-primary w-100 mt-4">
+            {% if is_edit %}Save Changes{% else %}Save Pet{% endif %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

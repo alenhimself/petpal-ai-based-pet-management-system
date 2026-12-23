@@ -1,24 +1,41 @@
+import re
+
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserCreationForm
 from django.db import transaction
+
+from pets.models import Pet
 
 from .models import DoctorProfile, OwnerProfile, User
 
 
 def _apply_input_classes(fields):
     for field in fields.values():
+        if isinstance(field.widget, forms.HiddenInput):
+            continue
         css = 'pp-input'
         if isinstance(field.widget, forms.Textarea):
             field.widget.attrs['rows'] = 2
         field.widget.attrs['class'] = f'{field.widget.attrs.get("class", "")} {css}'.strip()
 
 
+def _generate_unique_username(email):
+    local = (email.split('@', 1)[0] if '@' in email else email).lower()
+    base = re.sub(r'[^a-z0-9_]+', '', local)[:24] or 'petpal'
+    candidate = base
+    counter = 2
+    while User.objects.filter(username__iexact=candidate).exists():
+        candidate = f'{base[:20]}_{counter}'
+        counter += 1
+    return candidate
+
+
 class LoginForm(forms.Form):
     identifier = forms.CharField(
-        label='Email or username',
+        label='Email',
         max_length=150,
-        widget=forms.TextInput(attrs={'placeholder': 'you@example.com or username', 'autocomplete': 'username'}),
+        widget=forms.TextInput(attrs={'placeholder': 'you@example.com', 'autocomplete': 'email'}),
     )
     password = forms.CharField(
         label='Password',
@@ -46,7 +63,7 @@ class LoginForm(forms.Form):
 
             user = authenticate(self.request, username=username, password=password)
             if user is None:
-                raise forms.ValidationError('Invalid email/username or password.')
+                raise forms.ValidationError('Invalid email or password.')
             if not user.is_active:
                 raise forms.ValidationError('This account is currently inactive.')
             self.user_cache = user
@@ -59,7 +76,7 @@ class LoginForm(forms.Form):
 
 class OwnerRegistrationForm(UserCreationForm):
     full_name = forms.CharField(max_length=120, widget=forms.TextInput(attrs={'placeholder': 'Full name'}))
-    email = forms.EmailField(widget=forms.EmailInput(attrs={'placeholder': 'you@example.com'}))
+    email = forms.EmailField(widget=forms.EmailInput(attrs={'placeholder': 'you@example.com', 'autocomplete': 'email'}))
     phone = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={'placeholder': '+91 98765 43210'}))
     street = forms.CharField(
         label='Street / House',
@@ -83,15 +100,32 @@ class OwnerRegistrationForm(UserCreationForm):
         required=False,
         widget=forms.TextInput(attrs={'placeholder': '682016', 'autocomplete': 'postal-code', 'inputmode': 'numeric'}),
     )
+    pet_name = forms.CharField(
+        label='Pet name (optional)',
+        max_length=80,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. Milo'}),
+    )
+    pet_species = forms.ChoiceField(
+        label='Species',
+        choices=Pet.Species.choices,
+        required=False,
+        initial=Pet.Species.DOG,
+    )
+    pet_breed = forms.CharField(
+        label='Breed (optional)',
+        max_length=100,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'Unsure? Leave blank (AI detector coming soon)'}),
+    )
     address = forms.CharField(required=False, widget=forms.HiddenInput())
 
     class Meta:
         model = User
-        fields = ('username', 'full_name', 'email', 'phone')
+        fields = ('full_name', 'email', 'phone')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs['placeholder'] = 'Choose a username'
         self.fields['password1'].widget.attrs['placeholder'] = 'Create a password'
         self.fields['password2'].widget.attrs['placeholder'] = 'Confirm password'
         _apply_input_classes(self.fields)
@@ -117,22 +151,31 @@ class OwnerRegistrationForm(UserCreationForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = self.cleaned_data['email']
+        user.username = _generate_unique_username(user.email)
         user.role = User.Role.OWNER
         user.is_approved = True
         if commit:
             user.save()
-            OwnerProfile.objects.create(
+            profile = OwnerProfile.objects.create(
                 user=user,
                 full_name=self.cleaned_data['full_name'].strip(),
                 phone=self.cleaned_data.get('phone', '').strip(),
                 address=self._composed_address(),
             )
+            pet_name = (self.cleaned_data.get('pet_name') or '').strip()
+            if pet_name:
+                Pet.objects.create(
+                    owner=profile,
+                    name=pet_name,
+                    species=self.cleaned_data.get('pet_species') or Pet.Species.DOG,
+                    breed=(self.cleaned_data.get('pet_breed') or '').strip(),
+                )
         return user
 
 
 class DoctorRegistrationForm(UserCreationForm):
     full_name = forms.CharField(max_length=120, widget=forms.TextInput(attrs={'placeholder': 'Dr. Full Name'}))
-    email = forms.EmailField(widget=forms.EmailInput(attrs={'placeholder': 'doctor@clinic.com'}))
+    email = forms.EmailField(widget=forms.EmailInput(attrs={'placeholder': 'doctor@clinic.com', 'autocomplete': 'email'}))
     specialization = forms.CharField(
         max_length=120,
         initial='General Veterinary Care',
@@ -149,11 +192,10 @@ class DoctorRegistrationForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ('username', 'full_name', 'email', 'specialization', 'phone', 'consultation_fee')
+        fields = ('full_name', 'email', 'specialization', 'phone', 'consultation_fee')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs['placeholder'] = 'Choose a username'
         self.fields['password1'].widget.attrs['placeholder'] = 'Create a password'
         self.fields['password2'].widget.attrs['placeholder'] = 'Confirm password'
         _apply_input_classes(self.fields)
@@ -168,6 +210,7 @@ class DoctorRegistrationForm(UserCreationForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = self.cleaned_data['email']
+        user.username = _generate_unique_username(user.email)
         user.role = User.Role.DOCTOR
         user.is_approved = False
         if commit:

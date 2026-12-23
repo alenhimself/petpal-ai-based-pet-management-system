@@ -47,7 +47,7 @@
         <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4">
           <div>
             <h1 class="pp-heading h3 mb-1">Apply as veterinarian</h1>
-            <p class="pp-muted small mb-0">Submit your clinic profile for admin approval.</p>
+            <p class="pp-muted small mb-0">Sign up with your email — no username required.</p>
           </div>
           <div class="pp-seg-tabs align-self-start">
             <a href="{% url 'register_owner' %}" class="pp-seg-tab">Pet Owner</a>
@@ -64,15 +64,10 @@
           {% endif %}
 
           <div class="row g-3">
-            <div class="col-sm-6">
+            <div class="col-12">
               <label class="pp-label" for="{{ form.full_name.id_for_label }}">Full name</label>
               {{ form.full_name }}
               {% for err in form.full_name.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
-            </div>
-            <div class="col-sm-6">
-              <label class="pp-label" for="{{ form.username.id_for_label }}">Username</label>
-              {{ form.username }}
-              {% for err in form.username.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
             <div class="col-sm-6">
               <label class="pp-label" for="{{ form.email.id_for_label }}">Email</label>

@@ -17,6 +17,10 @@
       <div class="pp-side-group">Menu</div>
       <nav class="d-flex flex-column gap-1">
         <a href="{% url 'owner_dashboard' %}" class="pp-side-item active">Overview</a>
+        <a href="{% url 'pet_list' %}" class="pp-side-item">
+          <span>My Pets</span>
+          {% if pet_count %}<span class="pp-pill pp-pill-muted tabular-nums">{{ pet_count }}</span>{% endif %}
+        </a>
         <a href="{% url 'store_catalog' %}" class="pp-side-item">
           <span>Supplies Store</span>
         </a>
@@ -28,7 +32,6 @@
           <span>My Orders</span>
           {% if order_count %}<span class="pp-pill pp-pill-muted tabular-nums">{{ order_count }}</span>{% endif %}
         </a>
-        <span class="pp-side-item is-disabled">My Pets</span>
         <span class="pp-side-item is-disabled">Breed Detector</span>
         <span class="pp-side-item is-disabled">Appointments</span>
       </nav>
@@ -43,8 +46,9 @@
             {% if profile %}{{ profile.full_name }}{% else %}{{ user.username }}{% endif %} &middot; {{ user.email }}
           </p>
         </div>
-        <div class="d-flex gap-2">
-          <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-primary pp-btn-sm">Open Store</a>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'pet_create' %}" class="pp-btn pp-btn-primary pp-btn-sm">+ Add Pet</a>
+          <a href="{% url 'store_catalog' %}" class="pp-btn pp-btn-secondary pp-btn-sm">Open Store</a>
           <a href="{% url 'store_cart' %}" class="pp-btn pp-btn-secondary pp-btn-sm">Cart ({{ cart_count }})</a>
         </div>
       </div>
@@ -54,7 +58,7 @@
         <div class="col-6 col-xl-3 pp-reveal" style="--delay: 40ms;">
           <div class="pp-card h-100">
             <div class="pp-stat-label mb-2">Pets</div>
-            <div class="pp-stat-value tabular-nums">0</div>
+            <div class="pp-stat-value tabular-nums">{{ pet_count }}</div>
           </div>
         </div>
         <div class="col-6 col-xl-3 pp-reveal" style="--delay: 80ms;">
@@ -75,6 +79,49 @@
             <div class="pp-stat-value tabular-nums">{{ order_count }}</div>
           </div>
         </div>
+      </div>
+
+      <!-- My Pets Section -->
+      <div class="pp-card pp-reveal" style="--delay: 180ms;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 class="pp-heading h5 mb-0">My Pets</h2>
+          <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'pet_list' %}" class="pp-link small">Manage all &rsaquo;</a>
+          </div>
+        </div>
+
+        {% if pets %}
+          <div class="row g-3">
+            {% for pet in pets %}
+              <div class="col-md-6">
+                <div class="p-3 rounded-4 d-flex align-items-center justify-content-between gap-3" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline);">
+                  <div class="d-flex align-items-center gap-3 overflow-hidden">
+                    {% if pet.photo %}
+                      <img src="{{ pet.photo.url }}" alt="{{ pet.name }}" style="width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex-shrink: 0;" />
+                    {% endif %}
+                    <div class="overflow-hidden">
+                      <div class="fw-semibold text-truncate">{{ pet.name }}</div>
+                      <div class="pp-muted small text-truncate">
+                        {{ pet.get_species_display }}
+                        {% if pet.breed %} &middot; {{ pet.breed }}{% endif %}
+                      </div>
+                    </div>
+                  </div>
+                  {% if pet.breed %}
+                    <a href="{% url 'pet_edit' pet.pk %}" class="pp-btn pp-btn-secondary pp-btn-sm">Edit</a>
+                  {% else %}
+                    <span class="pp-pill pp-pill-accent" title="AI Breed Detector coming soon">AI Breed Soon</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+            <p class="pp-muted small mb-0">No pets added yet. Add your dog or cat — if you don't know the breed, leave it blank until our AI Breed Detector launches.</p>
+            <a href="{% url 'pet_create' %}" class="pp-btn pp-btn-secondary pp-btn-sm flex-shrink-0">Add First Pet</a>
+          </div>
+        {% endif %}
       </div>
 
       <!-- Recent Orders & Account Details -->
@@ -122,8 +169,8 @@
             <h2 class="pp-heading h6 mb-3">Account Details</h2>
             <div class="d-flex flex-column gap-2 small">
               <div class="d-flex justify-content-between py-1" style="border-bottom: 1px solid var(--border-hairline);">
-                <span class="pp-muted">Username</span>
-                <span class="fw-medium">{{ user.username }}</span>
+                <span class="pp-muted">Email</span>
+                <span class="fw-medium text-truncate ms-3">{{ user.email }}</span>
               </div>
               <div class="d-flex justify-content-between py-1" style="border-bottom: 1px solid var(--border-hairline);">
                 <span class="pp-muted">Phone</span>
