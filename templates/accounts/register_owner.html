@@ -88,9 +88,24 @@
               {% for err in form.phone.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
             <div class="col-12">
-              <label class="pp-label" for="{{ form.address.id_for_label }}">Address</label>
-              {{ form.address }}
-              {% for err in form.address.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+              <label class="pp-label" for="{{ form.street.id_for_label }}">Street / House</label>
+              {{ form.street }}
+              {% for err in form.street.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.city.id_for_label }}">City</label>
+              {{ form.city }}
+              {% for err in form.city.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.state.id_for_label }}">State</label>
+              {{ form.state }}
+              {% for err in form.state.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.zip_code.id_for_label }}">ZIP / PIN code</label>
+              {{ form.zip_code }}
+              {% for err in form.zip_code.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
             </div>
             <div class="col-sm-6">
               <label class="pp-label" for="{{ form.password1.id_for_label }}">Password</label>

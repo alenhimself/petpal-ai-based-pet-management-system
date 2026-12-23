@@ -28,7 +28,10 @@ class AccountsAuthTests(TestCase):
                 'full_name': 'Maya Nair',
                 'email': 'maya@example.com',
                 'phone': '9876543210',
-                'address': 'Kochi',
+                'street': 'Flat 4B, MG Road',
+                'city': 'Kochi',
+                'state': 'Kerala',
+                'zip_code': '682016',
                 'password1': 'SafePetPass!2026',
                 'password2': 'SafePetPass!2026',
             },
@@ -38,6 +41,8 @@ class AccountsAuthTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Owner Dashboard')
         self.assertTrue(OwnerProfile.objects.filter(user__email='maya@example.com').exists())
+        profile = OwnerProfile.objects.get(user__email='maya@example.com')
+        self.assertEqual(profile.address, 'Flat 4B, MG Road, Kochi, Kerala - 682016')
 
         # Logout via POST
         out = self.client.post(reverse('logout'), HTTP_HOST='127.0.0.1')

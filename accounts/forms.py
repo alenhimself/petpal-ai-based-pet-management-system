@@ -10,7 +10,7 @@ def _apply_input_classes(fields):
     for field in fields.values():
         css = 'pp-input'
         if isinstance(field.widget, forms.Textarea):
-            field.widget.attrs.setdefault('rows', 2)
+            field.widget.attrs['rows'] = 2
         field.widget.attrs['class'] = f'{field.widget.attrs.get("class", "")} {css}'.strip()
 
 
@@ -61,11 +61,33 @@ class OwnerRegistrationForm(UserCreationForm):
     full_name = forms.CharField(max_length=120, widget=forms.TextInput(attrs={'placeholder': 'Full name'}))
     email = forms.EmailField(widget=forms.EmailInput(attrs={'placeholder': 'you@example.com'}))
     phone = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={'placeholder': '+91 98765 43210'}))
-    address = forms.CharField(required=False, widget=forms.Textarea(attrs={'placeholder': 'City or address (optional)'}))
+    street = forms.CharField(
+        label='Street / House',
+        max_length=160,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'House / Flat, Street', 'autocomplete': 'street-address'}),
+    )
+    city = forms.CharField(
+        max_length=80,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'City', 'autocomplete': 'address-level2'}),
+    )
+    state = forms.CharField(
+        max_length=80,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'State', 'autocomplete': 'address-level1'}),
+    )
+    zip_code = forms.CharField(
+        label='ZIP / PIN code',
+        max_length=12,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': '682016', 'autocomplete': 'postal-code', 'inputmode': 'numeric'}),
+    )
+    address = forms.CharField(required=False, widget=forms.HiddenInput())
 
     class Meta:
         model = User
-        fields = ('username', 'full_name', 'email', 'phone', 'address')
+        fields = ('username', 'full_name', 'email', 'phone')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -80,6 +102,17 @@ class OwnerRegistrationForm(UserCreationForm):
             raise forms.ValidationError('An account with this email already exists.')
         return email
 
+    def _composed_address(self):
+        street = self.cleaned_data.get('street', '').strip()
+        city = self.cleaned_data.get('city', '').strip()
+        state = self.cleaned_data.get('state', '').strip()
+        zip_code = self.cleaned_data.get('zip_code', '').strip()
+        parts = [p for p in (street, city, state) if p]
+        base = ', '.join(parts)
+        if zip_code:
+            base = f'{base} - {zip_code}' if base else zip_code
+        return base or self.cleaned_data.get('address', '').strip()
+
     @transaction.atomic
     def save(self, commit=True):
         user = super().save(commit=False)
@@ -92,7 +125,7 @@ class OwnerRegistrationForm(UserCreationForm):
                 user=user,
                 full_name=self.cleaned_data['full_name'].strip(),
                 phone=self.cleaned_data.get('phone', '').strip(),
-                address=self.cleaned_data.get('address', '').strip(),
+                address=self._composed_address(),
             )
         return user
 

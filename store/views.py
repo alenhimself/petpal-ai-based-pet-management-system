@@ -99,12 +99,28 @@ def add_to_cart(request, product_id):
     return redirect(next_url)
 
 
+def _parse_owner_address(address_str):
+    raw = (address_str or '').strip()
+    if not raw:
+        return {}
+    zip_code = ''
+    main = raw
+    if ' - ' in raw:
+        main, zip_code = raw.rsplit(' - ', 1)
+    parts = [p.strip() for p in main.split(',') if p.strip()]
+    if len(parts) >= 3:
+        return {'street': ', '.join(parts[:-2]), 'city': parts[-2], 'state': parts[-1], 'zip_code': zip_code}
+    if len(parts) == 2:
+        return {'street': parts[0], 'city': parts[1], 'zip_code': zip_code}
+    return {'street': raw, 'zip_code': zip_code}
+
+
 @role_required([User.Role.OWNER])
 def cart_view(request):
     owner = _get_owner_profile(request.user)
     items = list(owner.cart_items.select_related('product').order_by('product__name'))
     total = sum((item.subtotal for item in items), Decimal('0.00'))
-    form = CheckoutForm(initial={'shipping_address': owner.address})
+    form = CheckoutForm(initial=_parse_owner_address(owner.address))
     return render(request, 'store/cart.html', {
         'items': items,
         'total': total,

@@ -74,12 +74,29 @@
             <span class="pp-heading h4 mb-0 tabular-nums">&#8377;{{ total }}</span>
           </div>
 
-          <form method="post" action="{% url 'store_checkout' %}">
+          <form method="post" action="{% url 'store_checkout' %}" novalidate>
             {% csrf_token %}
-            <div class="mb-3">
-              <label class="pp-label" for="{{ form.shipping_address.id_for_label }}">{{ form.shipping_address.label }}</label>
-              {{ form.shipping_address }}
-              {% for err in form.shipping_address.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            <div class="row g-2 mb-3">
+              <div class="col-12">
+                <label class="pp-label" for="{{ form.street.id_for_label }}">{{ form.street.label }}</label>
+                {{ form.street }}
+                {% for err in form.street.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-6">
+                <label class="pp-label" for="{{ form.city.id_for_label }}">{{ form.city.label }}</label>
+                {{ form.city }}
+                {% for err in form.city.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-6">
+                <label class="pp-label" for="{{ form.state.id_for_label }}">{{ form.state.label }}</label>
+                {{ form.state }}
+                {% for err in form.state.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                <label class="pp-label" for="{{ form.zip_code.id_for_label }}">{{ form.zip_code.label }}</label>
+                {{ form.zip_code }}
+                {% for err in form.zip_code.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+              </div>
             </div>
             <button type="submit" class="pp-btn pp-btn-primary w-100">Place Order &amp; Pay</button>
           </form>
