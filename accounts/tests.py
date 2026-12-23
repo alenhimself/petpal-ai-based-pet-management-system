@@ -104,3 +104,38 @@ class AccountsAuthTests(TestCase):
         ok = self.client.get(reverse('doctor_dashboard'), HTTP_HOST='127.0.0.1')
         self.assertEqual(ok.status_code, 200)
         self.assertContains(ok, 'Doctor Dashboard')
+
+        # Approved doctor is still blocked from /admin/
+        doc_admin_block = self.client.get('/admin/', HTTP_HOST='127.0.0.1')
+        self.assertEqual(doc_admin_block.status_code, 403)
+
+    def test_manual_admin_panel_route_and_access_control(self):
+        # Anonymous visit to /admin/ goes to /admin/login/
+        anon = self.client.get('/admin/', HTTP_HOST='127.0.0.1')
+        self.assertRedirects(anon, '/admin/login/?next=/admin/', fetch_redirect_response=False)
+
+        # Owner cannot sign in via /admin/login/
+        owner_user = User.objects.create_user(
+            username='sam',
+            email='sam@example.com',
+            password='SafeOwnerPass!2026',
+            role=User.Role.OWNER,
+            is_approved=True,
+        )
+        rejected = self.client.post(
+            reverse('admin_login'),
+            {'identifier': 'sam@example.com', 'password': 'SafeOwnerPass!2026'},
+            HTTP_HOST='127.0.0.1',
+        )
+        self.assertEqual(rejected.status_code, 200)
+        self.assertContains(rejected, 'Administrator credentials required.')
+
+        # Admin signs in at /admin/login/ and reaches /admin/
+        ok = self.client.post(
+            reverse('admin_login'),
+            {'identifier': 'admin1@petpal.local', 'password': 'StrongPassword!123'},
+            HTTP_HOST='127.0.0.1',
+            follow=True,
+        )
+        self.assertEqual(ok.status_code, 200)
+        self.assertContains(ok, 'Admin Dashboard')

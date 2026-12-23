@@ -15,11 +15,11 @@ from .forms import DoctorRegistrationForm, LoginForm, OwnerRegistrationForm
 from .models import DoctorProfile, OwnerProfile, User
 
 
-def role_required(allowed_roles, require_approved=True):
+def role_required(allowed_roles, require_approved=True, login_url=None):
     """Restrict a view to specific Petpal user roles."""
     def decorator(view_func):
         @wraps(view_func)
-        @login_required
+        @login_required(login_url=login_url)
         def wrapped(request, *args, **kwargs):
             user = request.user
             if user.is_superuser and User.Role.ADMIN in allowed_roles:
@@ -74,6 +74,29 @@ def login_view(request):
         return _redirect_for_role(user)
 
     return render(request, 'accounts/login.html', {'form': form, 'next': next_url})
+
+
+def admin_login_view(request):
+    """Dedicated login gate for manual /admin/ access; blocks non-admin roles."""
+    if request.user.is_authenticated:
+        if request.user.is_admin_role:
+            return redirect('admin_dashboard')
+        return HttpResponseForbidden('Administrator access required.')
+
+    next_url = request.POST.get('next') or request.GET.get('next', '')
+    form = LoginForm(request.POST or None, request=request)
+    if request.method == 'POST' and form.is_valid():
+        user = form.get_user()
+        if not user.is_admin_role:
+            form.add_error(None, 'Administrator credentials required.')
+        else:
+            login(request, user)
+            messages.success(request, f'Signed in as administrator ({user.username}).')
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                return redirect(next_url)
+            return redirect('admin_dashboard')
+
+    return render(request, 'accounts/admin_login.html', {'form': form, 'next': next_url})
 
 
 def register_owner(request):
@@ -161,7 +184,7 @@ def doctor_dashboard(request):
     return render(request, 'accounts/dashboard_doctor.html', {'profile': profile})
 
 
-@role_required([User.Role.ADMIN])
+@role_required([User.Role.ADMIN], login_url='admin_login')
 def admin_dashboard(request):
     from store.forms import ProductForm
     from store.models import Order, Product, Transaction
@@ -192,7 +215,7 @@ def admin_dashboard(request):
     return render(request, 'accounts/dashboard_admin.html', context)
 
 
-@role_required([User.Role.ADMIN])
+@role_required([User.Role.ADMIN], login_url='admin_login')
 @require_POST
 @transaction.atomic
 def toggle_doctor_approval(request, doctor_id):

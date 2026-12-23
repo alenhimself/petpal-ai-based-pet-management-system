@@ -6,11 +6,11 @@ from django.urls import include, path
 from . import views
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
     path('', views.home, name='home'),
     path('', include('accounts.urls')),
     path('', include('pets.urls')),
     path('', include('store.urls')),
+    path('dj-admin/', admin.site.urls),
 ]
 
 if settings.DEBUG:

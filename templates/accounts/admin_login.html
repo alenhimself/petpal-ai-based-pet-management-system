@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Sign in &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5 my-md-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5 pp-reveal">
+      <div class="pp-card p-4 p-md-5">
+        <div class="mb-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <img src="{% static 'img/logo.png' %}" alt="Petpal" style="width: 34px; height: 34px; border-radius: 9px; object-fit: cover;" />
+            <span class="pp-pill pp-pill-muted">Restricted Access</span>
+          </div>
+          <h1 class="pp-heading h3 mb-1">Admin Panel</h1>
+          <p class="pp-muted small mb-0">Sign in with your administrator email or username.</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+          {% if form.non_field_errors %}
+            <div class="pp-alert pp-alert-error mb-3">
+              {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="pp-label" for="{{ form.identifier.id_for_label }}">Admin email or username</label>
+            {{ form.identifier }}
+            {% for err in form.identifier.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-4">
+            <label class="pp-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            <div class="pp-input-wrap">
+              {{ form.password }}
+              <button type="button" class="pp-pw-toggle" data-pw-toggle aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            {% for err in form.password.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <button type="submit" class="pp-btn pp-btn-primary w-100">Enter Admin Panel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

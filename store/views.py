@@ -236,7 +236,7 @@ def order_detail(request, order_number):
     return render(request, 'store/order_detail.html', {'order': order})
 
 
-@role_required([User.Role.ADMIN])
+@role_required([User.Role.ADMIN], login_url='admin_login')
 @require_POST
 def admin_add_product(request):
     form = ProductForm(request.POST, request.FILES)
@@ -249,7 +249,7 @@ def admin_add_product(request):
     return redirect('admin_dashboard')
 
 
-@role_required([User.Role.ADMIN])
+@role_required([User.Role.ADMIN], login_url='admin_login')
 @require_POST
 def admin_update_product(request, product_id):
     product = get_object_or_404(Product, pk=product_id)
@@ -269,7 +269,7 @@ def admin_update_product(request, product_id):
     return redirect('admin_dashboard')
 
 
-@role_required([User.Role.ADMIN])
+@role_required([User.Role.ADMIN], login_url='admin_login')
 @require_POST
 def admin_toggle_product(request, product_id):
     product = get_object_or_404(Product, pk=product_id)
@@ -280,7 +280,7 @@ def admin_toggle_product(request, product_id):
     return redirect('admin_dashboard')
 
 
-@role_required([User.Role.ADMIN])
+@role_required([User.Role.ADMIN], login_url='admin_login')
 @require_POST
 def admin_update_order_status(request, order_id):
     order = get_object_or_404(Order, pk=order_id)
