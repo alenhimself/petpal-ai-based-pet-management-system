@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5 my-md-4">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5 pp-reveal">
+      <div class="pp-card p-4 p-md-5 text-center">
+        <span class="pp-pill pp-pill-warn mb-3">Restricted &middot; 403</span>
+        <h1 class="pp-heading h3 mb-2">You do not have permission to view this page</h1>
+        <p class="pp-muted small mb-4">
+          You are currently signed in as <strong>{{ user.email }}</strong> ({{ user.get_role_display }}).
+          {% if is_admin_route %}
+            Administrator access is required for <code>/admin/</code>. Sign out first to sign in with an admin account.
+          {% else %}
+            This section belongs to a different account role.
+          {% endif %}
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <a href="{% url 'dashboard' %}" class="pp-btn pp-btn-secondary">My Dashboard</a>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            {% if is_admin_route %}
+              <input type="hidden" name="next" value="{% url 'admin_login' %}" />
+            {% endif %}
+            <button type="submit" class="pp-btn pp-btn-primary">
+              {% if is_admin_route %}Sign out &amp; Admin Login{% else %}Sign out{% endif %}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

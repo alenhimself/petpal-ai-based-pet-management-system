@@ -25,7 +25,12 @@ def role_required(allowed_roles, require_approved=True, login_url=None):
             if user.is_superuser and User.Role.ADMIN in allowed_roles:
                 return view_func(request, *args, **kwargs)
             if user.role not in allowed_roles:
-                return HttpResponseForbidden('You do not have permission to view this page.')
+                return render(
+                    request,
+                    'accounts/forbidden.html',
+                    {'is_admin_route': User.Role.ADMIN in allowed_roles},
+                    status=403,
+                )
             if require_approved and user.role == User.Role.DOCTOR and not user.is_approved:
                 return redirect('pending_approval')
             return view_func(request, *args, **kwargs)
@@ -81,7 +86,7 @@ def admin_login_view(request):
     if request.user.is_authenticated:
         if request.user.is_admin_role:
             return redirect('admin_dashboard')
-        return HttpResponseForbidden('Administrator access required.')
+        return render(request, 'accounts/forbidden.html', {'is_admin_route': True}, status=403)
 
     next_url = request.POST.get('next') or request.GET.get('next', '')
     form = LoginForm(request.POST or None, request=request)
@@ -131,8 +136,11 @@ def register_doctor(request):
 
 @require_POST
 def logout_view(request):
+    next_url = request.POST.get('next', '')
     logout(request)
     messages.info(request, 'Signed out.')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+        return redirect(next_url)
     return redirect('home')
 
 
