@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5 pp-reveal">
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
+    <div>
+      <span class="pp-pill pp-pill-ok mb-2">Verified Veterinarian</span>
+      <h1 class="pp-heading h2 mb-1">Doctor Dashboard</h1>
+      <p class="pp-muted mb-0">
+        {% if profile %}
+          <strong>{{ profile }}</strong> &middot; {{ profile.specialization }} &middot; Consultation fee: <span class="tabular-nums">&#8377;{{ profile.consultation_fee }}</span>
+        {% else %}
+          {{ user.email }}
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Open Time Slots</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>doctors/</code></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Today's Queue</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>bookings/</code></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Vaccines Logged</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>pets/</code></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Prescriptions</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>doctors/</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pp-card">
+    <h2 class="h5 fw-bold mb-2">Clinic Schedule Ready</h2>
+    <p class="pp-muted small mb-0">
+      Your veterinarian profile is approved and active. Time-slot setup, daily patient queues,
+      breed inspection, vaccination logging, and digital prescriptions will plug into this dashboard next.
+    </p>
+  </div>
+</section>
+{% endblock %}

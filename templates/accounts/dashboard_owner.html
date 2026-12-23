@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Owner Dashboard &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5 pp-reveal">
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
+    <div>
+      <span class="pp-badge mb-2">Pet Owner</span>
+      <h1 class="pp-heading h2 mb-1">Owner Dashboard</h1>
+      <p class="pp-muted mb-0">
+        Signed in as <strong>{% if profile %}{{ profile.full_name }}{% else %}{{ user.username }}{% endif %}</strong> &middot; {{ user.email }}
+      </p>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Registered Pets</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>pets/</code></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Breed Scans</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>ml_detector/</code></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Upcoming Visits</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>bookings/</code></div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card h-100">
+        <div class="pp-stat-label mb-1">Supply Orders</div>
+        <div class="pp-stat-value tabular-nums">0</div>
+        <div class="pp-muted small mt-2">Coming in <code>store/</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pp-card">
+    <h2 class="h5 fw-bold mb-2">Workspace Ready</h2>
+    <p class="pp-muted small mb-0">
+      Your Pet Owner role, authentication, and profile are active. Multi-pet profiles, breed detection,
+      vaccination reminders, slot booking, and the supplies store will connect here module by module.
+    </p>
+  </div>
+</section>
+{% endblock %}

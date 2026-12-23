@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Account &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6 pp-reveal">
+      <div class="pp-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="pp-seg-tabs mb-3">
+            <a href="{% url 'register_owner' %}" class="pp-seg-tab active">Pet Owner</a>
+            <a href="{% url 'register_doctor' %}" class="pp-seg-tab">Veterinarian</a>
+          </div>
+          <h1 class="pp-heading h3 mb-1">Create owner account</h1>
+          <p class="pp-muted small mb-0">Set up your profile to add pets, detect breeds, and book visits.</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="pp-alert pp-alert-error mb-3">
+              {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.full_name.id_for_label }}">Full name</label>
+              {{ form.full_name }}
+              {% for err in form.full_name.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.username.id_for_label }}">Username</label>
+              {{ form.username }}
+              {% for err in form.username.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.email.id_for_label }}">Email</label>
+              {{ form.email }}
+              {% for err in form.email.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.phone.id_for_label }}">Phone</label>
+              {{ form.phone }}
+              {% for err in form.phone.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="pp-label" for="{{ form.address.id_for_label }}">Address</label>
+              {{ form.address }}
+              {% for err in form.address.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.password1.id_for_label }}">Password</label>
+              {{ form.password1 }}
+              {% for err in form.password1.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.password2.id_for_label }}">Confirm password</label>
+              {{ form.password2 }}
+              {% for err in form.password2.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+
+          <button type="submit" class="pp-btn pp-btn-primary w-100 mt-4">Create Account</button>
+        </form>
+
+        <div class="text-center mt-4 small pp-muted">
+          Already registered?
+          <a href="{% url 'login' %}" class="fw-semibold" style="color: var(--accent); text-decoration: none;">Sign in</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+from decimal import Decimal
+
+from django.test import Client, TestCase
+from django.urls import reverse
+
+from .models import DoctorProfile, OwnerProfile, User
+
+
+class AccountsAuthTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.admin = User.objects.create_superuser(
+            username='admin1',
+            email='admin1@petpal.local',
+            password='StrongPassword!123',
+        )
+
+    def test_landing_page_loads(self):
+        res = self.client.get(reverse('home'), HTTP_HOST='127.0.0.1')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'Sign in')
+
+    def test_owner_register_and_email_login(self):
+        res = self.client.post(
+            reverse('register_owner'),
+            {
+                'username': 'maya',
+                'full_name': 'Maya Nair',
+                'email': 'maya@example.com',
+                'phone': '9876543210',
+                'address': 'Kochi',
+                'password1': 'SafePetPass!2026',
+                'password2': 'SafePetPass!2026',
+            },
+            HTTP_HOST='127.0.0.1',
+            follow=True,
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'Owner Dashboard')
+        self.assertTrue(OwnerProfile.objects.filter(user__email='maya@example.com').exists())
+
+        # Logout via POST
+        out = self.client.post(reverse('logout'), HTTP_HOST='127.0.0.1')
+        self.assertEqual(out.status_code, 302)
+
+        # Login with email instead of username
+        login_res = self.client.post(
+            reverse('login'),
+            {'identifier': 'maya@example.com', 'password': 'SafePetPass!2026'},
+            HTTP_HOST='127.0.0.1',
+        )
+        self.assertRedirects(login_res, reverse('owner_dashboard'), fetch_redirect_response=False)
+
+        # Owner cannot open admin dashboard
+        forbidden = self.client.get(reverse('admin_dashboard'), HTTP_HOST='127.0.0.1')
+        self.assertEqual(forbidden.status_code, 403)
+
+    def test_doctor_pending_then_admin_approves(self):
+        res = self.client.post(
+            reverse('register_doctor'),
+            {
+                'username': 'drarun',
+                'full_name': 'Dr. Arun Menon',
+                'email': 'arun@clinic.local',
+                'specialization': 'Canine & Feline Care',
+                'phone': '9998887776',
+                'consultation_fee': '600.00',
+                'password1': 'SafeVetPass!2026',
+                'password2': 'SafeVetPass!2026',
+            },
+            HTTP_HOST='127.0.0.1',
+        )
+        self.assertRedirects(res, reverse('pending_approval'), fetch_redirect_response=False)
+
+        doctor_profile = DoctorProfile.objects.get(user__username='drarun')
+        self.assertFalse(doctor_profile.is_approved)
+        self.assertEqual(doctor_profile.consultation_fee, Decimal('600.00'))
+
+        # Doctor blocked from doctor dashboard until approved
+        blocked = self.client.get(reverse('doctor_dashboard'), HTTP_HOST='127.0.0.1')
+        self.assertRedirects(blocked, reverse('pending_approval'), fetch_redirect_response=False)
+
+        # Admin logs in and approves doctor
+        self.client.force_login(self.admin)
+        approve = self.client.post(
+            reverse('toggle_doctor_approval', args=[doctor_profile.pk]),
+            HTTP_HOST='127.0.0.1',
+        )
+        self.assertRedirects(approve, reverse('admin_dashboard'), fetch_redirect_response=False)
+
+        doctor_profile.refresh_from_db()
+        self.assertTrue(doctor_profile.is_approved)
+        self.assertTrue(doctor_profile.user.is_approved)
+
+        # Approved doctor can now access doctor dashboard
+        self.client.force_login(doctor_profile.user)
+        ok = self.client.get(reverse('doctor_dashboard'), HTTP_HOST='127.0.0.1')
+        self.assertEqual(ok.status_code, 200)
+        self.assertContains(ok, 'Doctor Dashboard')

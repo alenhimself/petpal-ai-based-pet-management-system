@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign in &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5 pp-reveal">
+      <div class="pp-card p-4 p-md-5">
+        <div class="text-center mb-4">
+          <img src="{% static 'img/logo.png' %}" alt="Petpal" style="width: 56px; height: 56px; border-radius: 14px;" class="mb-3" />
+          <h1 class="pp-heading h3 mb-1">Welcome back</h1>
+          <p class="pp-muted small mb-0">Sign in to manage pets, visits, and orders.</p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="pp-alert pp-alert-error mb-3">
+              {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label class="pp-label" for="{{ form.identifier.id_for_label }}">{{ form.identifier.label }}</label>
+            {{ form.identifier }}
+            {% for err in form.identifier.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <div class="mb-4">
+            <label class="pp-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% for err in form.password.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+          </div>
+
+          <button type="submit" class="pp-btn pp-btn-primary w-100">Sign in</button>
+        </form>
+
+        <div class="text-center mt-4 small pp-muted">
+          New here?
+          <a href="{% url 'register_owner' %}" class="fw-semibold" style="color: var(--accent); text-decoration: none;">Create owner account</a>
+          &middot;
+          <a href="{% url 'register_doctor' %}" class="fw-semibold" style="color: var(--accent); text-decoration: none;">Apply as doctor</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

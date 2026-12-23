@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Approval Pending &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5 pp-reveal">
+      <div class="pp-card p-4 p-md-5 text-center">
+        <span class="pp-pill pp-pill-warn mb-3">Pending Admin Review</span>
+        <h1 class="pp-heading h3 mb-2">Your veterinarian profile is under review</h1>
+        <p class="pp-muted small mb-4">
+          {% if profile %}
+            <strong>{{ profile }}</strong> ({{ profile.specialization }}) is registered and waiting for clinic admin approval.
+          {% else %}
+            Your account is registered and waiting for clinic admin approval.
+          {% endif %}
+          Once approved, your Doctor Dashboard will unlock automatically.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          <a href="{% url 'home' %}" class="pp-btn pp-btn-secondary">Back to Home</a>
+          <form method="post" action="{% url 'logout' %}" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="pp-btn pp-btn-primary">Sign out</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
