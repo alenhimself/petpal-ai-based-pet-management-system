@@ -1,6 +1,25 @@
+# Python & Virtual Environment
 venv/
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Database & Environment Secrets
 db.sqlite3
 .env
+
+# Media & Static Output
 /media/
+staticfiles/
+
+# Local Documentation & Assignment Files (kept off GitHub)
+Documentation/
+format/
+
+# Editor, OS & Logs
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

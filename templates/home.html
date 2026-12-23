@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="container py-5 my-md-4">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-7 pp-reveal">
+      <div class="mb-3">
+        <span class="pp-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"></path>
+          </svg>
+          AI-Powered Pet Care &amp; Clinic Platform
+        </span>
+      </div>
+
+      <h1 class="pp-heading display-4 mb-3">
+        Everything your pet needs, in one calm workspace.
+      </h1>
+
+      <p class="pp-muted fs-5 mb-4" style="max-width: 540px; line-height: 1.55;">
+        Manage multi-pet profiles, identify dog and cat breeds with EfficientNet-B0,
+        book conflict-free vet visits, track vaccinations, and order supplies with
+        itemized receipts.
+      </p>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="#features" class="pp-btn pp-btn-primary">View Platform</a>
+        <a href="#modules" class="pp-btn pp-btn-secondary">Core Modules</a>
+      </div>
+    </div>
+
+    <div class="col-lg-5 pp-reveal" style="animation-delay: 80ms;">
+      <div class="pp-card text-center py-5 px-4">
+        <img
+          src="{% static 'img/logo.png' %}"
+          alt="Petpal Emblem"
+          class="mb-4"
+          style="width: 112px; height: 112px; border-radius: 26px; object-fit: cover;"
+        />
+        <div class="d-flex flex-column gap-2 text-start mx-auto" style="max-width: 300px;">
+          <div class="d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="background: var(--bg-subtle); font-size: 0.86rem;">
+            <span class="fw-semibold">Breed Classifier</span>
+            <span class="tabular-nums fw-semibold" style="color: var(--accent);">37 Breeds</span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="background: var(--bg-subtle); font-size: 0.86rem;">
+            <span class="fw-semibold">Core Modules</span>
+            <span class="tabular-nums pp-muted">4 Roles &amp; Store</span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between py-2 px-3 rounded-3" style="background: var(--bg-subtle); font-size: 0.86rem;">
+            <span class="fw-semibold">Booking Integrity</span>
+            <span class="tabular-nums pp-muted">Conflict-Checked</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Bento Features Section -->
+<section id="features" class="container py-5">
+  <div class="mb-4">
+    <h2 class="pp-heading h2 mb-2">Built around real workflows</h2>
+    <p class="pp-muted mb-0">Four cohesive pillars wired around one shared relational database.</p>
+  </div>
+
+  <div class="row g-3">
+    <div id="ai" class="col-md-7">
+      <div class="pp-card pp-card-hover h-100">
+        <span class="pp-badge mb-3">AI / ML</span>
+        <h3 class="h4 fw-bold mb-2" style="letter-spacing: -0.02em;">Dog &amp; Cat Breed Detector</h3>
+        <p class="pp-muted mb-0">
+          Powered by <strong>EfficientNet-B0</strong> transfer learning on the Oxford-IIIT Pet Dataset.
+          Upload a photo from any pet profile for rapid breed predictions linked directly to the health record.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="pp-card pp-card-hover h-100">
+        <span class="pp-badge mb-3">Scheduling</span>
+        <h3 class="h4 fw-bold mb-2" style="letter-spacing: -0.02em;">Conflict-Checked Booking</h3>
+        <p class="pp-muted mb-0">
+          Book consultations and vaccinations against live veterinarian availability without double-booking.
+        </p>
+      </div>
+    </div>
+
+    <div id="store" class="col-md-5">
+      <div class="pp-card pp-card-hover h-100">
+        <span class="pp-badge mb-3">Storefront</span>
+        <h3 class="h4 fw-bold mb-2" style="letter-spacing: -0.02em;">Pet Food &amp; Supplies Store</h3>
+        <p class="pp-muted mb-0">
+          Browse essentials, manage a cart, deduct stock atomically at checkout, and generate itemized receipts.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-7">
+      <div class="pp-card pp-card-hover h-100">
+        <span class="pp-badge mb-3">Health Records</span>
+        <h3 class="h4 fw-bold mb-2" style="letter-spacing: -0.02em;">Vaccinations &amp; Digital Prescriptions</h3>
+        <p class="pp-muted mb-0">
+          Keep upcoming vaccine schedules, administered doses, doctor notes, and prescriptions neatly organized across all pets in one account.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modules Grid -->
+<section id="modules" class="container py-5">
+  <div class="mb-4">
+    <h2 class="pp-heading h2 mb-2">Core Modules</h2>
+    <p class="pp-muted mb-0">Role-based access designed cleanly for owners, veterinarians, and clinic admins.</p>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card pp-card-hover h-100">
+        <div class="fw-bold mb-2">User</div>
+        <p class="pp-muted small mb-0">Pet profiles, breed photo uploads, vaccine reminders, vet bookings, supply orders, and billing history.</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card pp-card-hover h-100">
+        <div class="fw-bold mb-2">Doctor</div>
+        <p class="pp-muted small mb-0">Schedule and time-slot setup, daily appointment queues, health inspection, vaccine logging, and prescriptions.</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card pp-card-hover h-100">
+        <div class="fw-bold mb-2">Admin</div>
+        <p class="pp-muted small mb-0">User and doctor approvals, vaccine pricing, supplies inventory control, order tracking, and transaction logs.</p>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="pp-card pp-card-hover h-100">
+        <div class="fw-bold mb-2">Booking</div>
+        <p class="pp-muted small mb-0">Conflict-checked vet slots, cart and order processing, live stock deduction, and itemized receipts.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
