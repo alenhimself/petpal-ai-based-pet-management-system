@@ -3,20 +3,21 @@
 
 {% block content %}
 <!-- Centered Editorial Hero -->
-<section class="pp-band-white py-5">
-  <div class="container py-4 py-md-5 text-center">
-    <div class="mx-auto pp-reveal" style="max-width: 740px;">
-      <h1 class="pp-display mb-3">
+<section class="pp-band-white py-4 py-md-5">
+  <div class="container py-2 py-md-3 text-center">
+    <div class="mx-auto pp-reveal" style="max-width: 720px;">
+      <h1 class="pp-display mb-3" style="font-size: clamp(2.25rem, 4.6vw, 3.55rem);">
         Everything your pet needs. In one calm place.
       </h1>
-      <p class="pp-lead mx-auto mb-4" style="max-width: 580px;">
+      <p class="pp-lead mx-auto mb-4" style="max-width: 560px; font-size: clamp(1rem, 1.5vw, 1.15rem);">
         Keep multi-pet health profiles, identify dog and cat breeds from a photo,
         book verified veterinary visits, and order daily supplies with clear receipts.
       </p>
 
-      <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 mb-5">
+      <div class="d-flex flex-wrap align-items-center justify-content-center gap-3 mb-4 pb-1">
         {% if user.is_authenticated %}
           <a href="{% url 'dashboard' %}" class="pp-btn pp-btn-primary">Open Dashboard</a>
+          <a href="{% url 'store_catalog' %}" class="pp-link">Browse Store &rsaquo;</a>
         {% else %}
           <a href="{% url 'register_owner' %}" class="pp-btn pp-btn-primary">Get started</a>
           <a href="{% url 'register_doctor' %}" class="pp-link">Join as a veterinarian &rsaquo;</a>
@@ -24,42 +25,47 @@
       </div>
     </div>
 
-    <!-- Clean Product Preview Window -->
-    <div class="mx-auto pp-reveal" style="max-width: 820px; --delay: 100ms;">
+    <!-- Clean Product Preview Window (Sized to fit cleanly above the fold) -->
+    <div class="mx-auto pp-reveal" style="max-width: 860px; --delay: 90ms;">
       <div class="pp-window">
-        <div class="pp-window-bar">
+        <div class="pp-window-bar py-2 px-3">
           <div class="pp-window-dots" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
-          <span class="pp-muted" style="font-size: 0.78rem; font-weight: 500;">Petpal Care Overview</span>
+          <span class="pp-muted" style="font-size: 0.76rem; font-weight: 500;">Petpal Care Overview</span>
           <span style="width: 44px;"></span>
         </div>
 
         <div class="p-3 p-md-4">
           <div class="row g-3 align-items-stretch">
             <div class="col-md-5">
-              <div class="p-3 rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--bg-canvas);">
+              <div class="p-3 rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
                 <div>
-                  <div class="rounded-3 overflow-hidden mb-3" style="height: 164px;">
+                  <div class="rounded-3 overflow-hidden mb-3" style="height: 150px;">
                     <img
                       src="{% static 'img/milo-dog.jpg' %}"
                       alt="Milo the White Toy Poodle"
                       class="w-100 h-100"
-                      style="object-fit: cover; object-position: center 35%;"
+                      style="object-fit: cover; object-position: center 36%;"
                     />
                   </div>
-                  <div class="fw-semibold" style="font-size: 1rem;">Milo</div>
-                  <div class="pp-muted mb-2" style="font-size: 0.8rem;">Toy Poodle &middot; 2 yrs</div>
+                  <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                      <div class="fw-semibold" style="font-size: 0.98rem;">Milo</div>
+                      <div class="pp-muted" style="font-size: 0.78rem;">Toy Poodle &middot; 2 yrs</div>
+                    </div>
+                    <span class="pp-pill pp-pill-ok">Healthy</span>
+                  </div>
                 </div>
-                <div class="d-flex align-items-center justify-content-between pt-2" style="border-top: 1px solid var(--border-hairline); font-size: 0.82rem;">
+                <div class="d-flex align-items-center justify-content-between pt-2 mt-3" style="border-top: 1px solid var(--border-hairline); font-size: 0.8rem;">
                   <span class="pp-muted">Breed AI confidence</span>
                   <span class="fw-semibold tabular-nums" style="color: var(--accent);">96.4%</span>
                 </div>
               </div>
             </div>
 
-            <div class="col-md-7 d-flex flex-column gap-2">
-              <div class="pp-list-row">
+            <div class="col-md-7 d-flex flex-column justify-content-between gap-2">
+              <div class="pp-list-row flex-fill" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
                 <div>
                   <div class="fw-semibold" style="font-size: 0.88rem;">Annual Health Checkup</div>
                   <div class="pp-muted" style="font-size: 0.78rem;">Dr. Arun Menon &middot; Small Animal Medicine</div>
@@ -67,7 +73,7 @@
                 <span class="pp-pill pp-pill-ok tabular-nums">10:30 AM</span>
               </div>
 
-              <div class="pp-list-row">
+              <div class="pp-list-row flex-fill" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
                 <div>
                   <div class="fw-semibold" style="font-size: 0.88rem;">Rabies Booster</div>
                   <div class="pp-muted" style="font-size: 0.78rem;">Vaccination reminder</div>
@@ -75,7 +81,7 @@
                 <span class="pp-pill pp-pill-warn">Due in 12 days</span>
               </div>
 
-              <div class="pp-list-row">
+              <div class="pp-list-row flex-fill" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
                 <div>
                   <div class="fw-semibold" style="font-size: 0.88rem;">Nutrition &amp; Grooming Kit</div>
                   <div class="pp-muted" style="font-size: 0.78rem;">Pet Supplies Order #PP-1042</div>
@@ -91,8 +97,8 @@
 </section>
 
 <!-- Three User-Facing Pillars -->
-<section id="breed-ai" class="container py-5 my-md-4">
-  <div class="text-center mx-auto mb-5" style="max-width: 620px;" data-reveal>
+<section id="breed-ai" class="container py-5 my-md-3">
+  <div class="text-center mx-auto mb-5" style="max-width: 600px;" data-reveal>
     <h2 class="pp-heading display-6 mb-2">Built around daily pet care.</h2>
     <p class="pp-muted mb-0">
       No scattered spreadsheets or paper vaccination cards. Everything stays organized for you and your vet.
@@ -110,13 +116,13 @@
             </p>
           </div>
           <div class="col-md-5">
-            <div class="p-3 rounded-4" style="background: var(--bg-canvas);">
+            <div class="p-3 rounded-4" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline);">
               <div class="d-flex justify-content-between small mb-1">
-                <span class="fw-semibold">Siberian Husky</span>
-                <span class="tabular-nums pp-muted">94.2%</span>
+                <span class="fw-semibold">Toy Poodle</span>
+                <span class="tabular-nums pp-muted">96.4%</span>
               </div>
               <div class="rounded-pill overflow-hidden mb-3" style="height: 6px; background: var(--bg-subtle);">
-                <div style="width: 94.2%; height: 100%; background: var(--accent);"></div>
+                <div style="width: 96.4%; height: 100%; background: var(--accent);"></div>
               </div>
               <div class="d-flex justify-content-between small mb-1">
                 <span class="fw-semibold">British Shorthair</span>
@@ -132,24 +138,34 @@
     </div>
 
     <div id="care" class="col-md-6" data-reveal data-delay="90">
-      <div class="pp-card pp-card-hover h-100 p-4 p-md-5">
-        <h3 class="pp-heading h4 mb-2">Veterinary Visits &amp; Vaccines</h3>
-        <p class="pp-muted mb-0">
-          Pick an open appointment slot with verified clinic doctors, track upcoming vaccination dates, and access digital prescriptions anytime after a consultation.
-        </p>
+      <div class="pp-card pp-card-hover h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
+        <div>
+          <h3 class="pp-heading h4 mb-2">Veterinary Visits &amp; Vaccines</h3>
+          <p class="pp-muted mb-3">
+            Pick an open appointment slot with verified clinic doctors, track upcoming vaccination dates, and access digital prescriptions anytime after a consultation.
+          </p>
+        </div>
+        <div>
+          <a href="{% url 'register_doctor' %}" class="pp-link small">Apply as a clinic doctor &rsaquo;</a>
+        </div>
       </div>
     </div>
 
     <div id="store" class="col-md-6" data-reveal data-delay="140">
       <div class="pp-card pp-card-hover h-100 p-4 p-md-5 d-flex flex-column justify-content-between">
         <div>
+          <div class="d-flex gap-2 mb-3">
+            <img src="{% static 'img/products/dog-food-classic.jpg' %}" alt="Dog food" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-hairline);" />
+            <img src="{% static 'img/products/dog-collar-leash.jpg' %}" alt="Dog collar" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-hairline);" />
+            <img src="{% static 'img/products/pet-feeding-bowls.jpg' %}" alt="Pet bowls" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border-hairline);" />
+          </div>
           <h3 class="pp-heading h4 mb-2">Pet Food &amp; Supplies Store</h3>
           <p class="pp-muted mb-3">
-            Browse food, treats, grooming, and daily care items with live stock availability, simple cart checkout, and itemized billing receipts in one place.
+            Browse food, treats, collars, grooming, and daily care items with live stock availability, simple cart checkout, and itemized billing receipts.
           </p>
         </div>
         <div>
-          <a href="{% url 'store_catalog' %}" class="pp-link">Browse store &rsaquo;</a>
+          <a href="{% url 'store_catalog' %}" class="pp-link small">Browse store &rsaquo;</a>
         </div>
       </div>
     </div>
@@ -158,10 +174,10 @@
 
 <!-- Clean Dual Audience CTA -->
 <section class="pp-band-white py-5" style="border-top: 1px solid var(--border-hairline); border-bottom: none;">
-  <div class="container py-3">
+  <div class="container py-2">
     <div class="row g-4">
       <div class="col-md-6" data-reveal>
-        <div class="pp-card h-100 p-4 p-md-5" style="background: var(--bg-canvas); border: none; box-shadow: none;">
+        <div class="pp-card h-100 p-4 p-md-5" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline); box-shadow: none;">
           <h3 class="pp-heading h4 mb-2">For Pet Owners</h3>
           <p class="pp-muted mb-3">
             Create profiles for all your dogs and cats, track vaccinations, book clinic visits, and order supplies.
@@ -170,7 +186,7 @@
         </div>
       </div>
       <div class="col-md-6" data-reveal data-delay="80">
-        <div class="pp-card h-100 p-4 p-md-5" style="background: var(--bg-canvas); border: none; box-shadow: none;">
+        <div class="pp-card h-100 p-4 p-md-5" style="background: var(--bg-canvas); border: 1px solid var(--border-hairline); box-shadow: none;">
           <h3 class="pp-heading h4 mb-2">For Veterinarians</h3>
           <p class="pp-muted mb-3">
             Set your clinic schedule, manage daily appointments, inspect pet breed records, and issue prescriptions.
