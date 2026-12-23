@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Digital Prescription &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 pp-reveal">
+      <div class="pp-card p-4 p-md-5">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h1 class="pp-heading h3 mb-1">{% if existing %}Edit Prescription{% else %}Issue Prescription{% endif %}</h1>
+            <p class="pp-muted small mb-0">
+              {{ appointment.pet.name }} ({{ appointment.pet.get_species_display }}) &middot; Owner: {{ appointment.owner.full_name }}
+            </p>
+          </div>
+          <a href="{% url 'doctor_dashboard' %}" class="pp-link small">&lsaquo; Back</a>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="pp-label" for="{{ form.diagnosis.id_for_label }}">{{ form.diagnosis.label }}</label>
+            {{ form.diagnosis }}
+            {% for err in form.diagnosis.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label class="pp-label" for="{{ form.medications.id_for_label }}">{{ form.medications.label }}</label>
+            {{ form.medications }}
+            {% for err in form.medications.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-4">
+            <label class="pp-label" for="{{ form.instructions.id_for_label }}">{{ form.instructions.label }}</label>
+            {{ form.instructions }}
+          </div>
+          <button type="submit" class="pp-btn pp-btn-primary w-100">Save Prescription &amp; Complete Visit</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

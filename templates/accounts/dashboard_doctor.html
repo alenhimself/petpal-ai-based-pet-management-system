@@ -17,10 +17,14 @@
       <div class="pp-side-group">Clinic</div>
       <nav class="d-flex flex-column gap-1">
         <a href="{% url 'doctor_dashboard' %}" class="pp-side-item active">Overview</a>
-        <span class="pp-side-item is-disabled">Schedule &amp; Slots</span>
-        <span class="pp-side-item is-disabled">Appointments</span>
-        <span class="pp-side-item is-disabled">Vaccine Logs</span>
-        <span class="pp-side-item is-disabled">Prescriptions</span>
+        <a href="#queue" class="pp-side-item">
+          <span>Appointment Queue</span>
+          {% if queue_count %}<span class="pp-pill pp-pill-accent tabular-nums">{{ queue_count }}</span>{% endif %}
+        </a>
+        <a href="#slots" class="pp-side-item">
+          <span>Time Slots</span>
+          <span class="pp-pill pp-pill-muted tabular-nums">{{ open_slot_count }}</span>
+        </a>
       </nav>
     </aside>
 
@@ -37,7 +41,7 @@
             {% endif %}
           </p>
         </div>
-        <span class="pp-pill pp-pill-ok align-self-start align-self-md-center">Verified</span>
+        <span class="pp-pill pp-pill-ok align-self-start align-self-md-center">Verified Veterinarian</span>
       </div>
 
       <!-- Summary Metrics -->
@@ -45,34 +49,160 @@
         <div class="col-6 col-xl-3 pp-reveal" style="--delay: 40ms;">
           <div class="pp-card h-100">
             <div class="pp-stat-label mb-2">Open Slots</div>
-            <div class="pp-stat-value tabular-nums">0</div>
+            <div class="pp-stat-value tabular-nums">{{ open_slot_count }}</div>
           </div>
         </div>
         <div class="col-6 col-xl-3 pp-reveal" style="--delay: 80ms;">
           <div class="pp-card h-100">
-            <div class="pp-stat-label mb-2">Today's Queue</div>
-            <div class="pp-stat-value tabular-nums">0</div>
+            <div class="pp-stat-label mb-2">Active Queue</div>
+            <div class="pp-stat-value tabular-nums">{{ queue_count }}</div>
           </div>
         </div>
         <div class="col-6 col-xl-3 pp-reveal" style="--delay: 120ms;">
           <div class="pp-card h-100">
-            <div class="pp-stat-label mb-2">Vaccines Logged</div>
-            <div class="pp-stat-value tabular-nums">0</div>
+            <div class="pp-stat-label mb-2">Completed Visits</div>
+            <div class="pp-stat-value tabular-nums">{{ completed_count }}</div>
           </div>
         </div>
         <div class="col-6 col-xl-3 pp-reveal" style="--delay: 160ms;">
           <div class="pp-card h-100">
             <div class="pp-stat-label mb-2">Prescriptions</div>
-            <div class="pp-stat-value tabular-nums">0</div>
+            <div class="pp-stat-value tabular-nums">{{ rx_count }}</div>
           </div>
         </div>
       </div>
 
-      <div class="pp-card pp-reveal" style="--delay: 200ms;">
-        <h2 class="pp-heading h5 mb-2">Clinic Workspace Ready</h2>
-        <p class="pp-muted small mb-0">
-          Your veterinarian profile is verified and active. Time-slot setup, daily patient queues, pet health inspection, vaccine logging, and digital prescriptions will plug in here.
-        </p>
+      <!-- Appointment Queue -->
+      <div id="queue" class="pp-card pp-reveal" style="--delay: 180ms;">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 class="pp-heading h5 mb-0">Appointment Queue</h2>
+          <span class="pp-pill pp-pill-muted tabular-nums">{{ appointments|length }} total</span>
+        </div>
+
+        {% if appointments %}
+          <div class="table-responsive">
+            <table class="pp-table">
+              <thead>
+                <tr>
+                  <th>Patient &amp; Owner</th>
+                  <th>Schedule</th>
+                  <th>Service</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for appt in appointments %}
+                  <tr>
+                    <td>
+                      <div class="fw-semibold">
+                        {{ appt.pet.name }}
+                        <span class="pp-muted fw-normal small">({{ appt.pet.get_species_display }}{% if appt.pet.breed %} &middot; {{ appt.pet.breed }}{% endif %})</span>
+                      </div>
+                      <div class="pp-muted small">
+                        Owner: {{ appt.owner.full_name }}{% if appt.notes %} &middot; "{{ appt.notes|truncatechars:45 }}"{% endif %}
+                      </div>
+                    </td>
+                    <td class="tabular-nums small">
+                      {{ appt.slot.slot_date|date:"d M Y" }}<br />
+                      <span class="pp-muted">{{ appt.slot.slot_time|time:"h:i A" }}</span>
+                    </td>
+                    <td class="small">{{ appt.get_service_type_display }}</td>
+                    <td>
+                      <span class="pp-pill {% if appt.status == 'completed' %}pp-pill-ok{% elif appt.status == 'confirmed' %}pp-pill-accent{% else %}pp-pill-muted{% endif %}">
+                        {{ appt.get_status_display }}
+                      </span>
+                    </td>
+                    <td class="text-end">
+                      <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                        {% if appt.status != 'cancelled' %}
+                          <a href="{% url 'doctor_issue_prescription' appt.pk %}" class="pp-btn pp-btn-primary pp-btn-sm">
+                            {% if appt.prescription %}Edit Rx{% else %}Write Rx{% endif %}
+                          </a>
+                          {% if appt.status != 'completed' %}
+                            <form method="post" action="{% url 'doctor_update_appointment_status' appt.pk %}" class="m-0">
+                              {% csrf_token %}
+                              <input type="hidden" name="status" value="cancelled" />
+                              <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm">Cancel</button>
+                            </form>
+                          {% endif %}
+                        {% else %}
+                          <a href="{% url 'appointment_detail' appt.booking_code %}" class="pp-link small">View</a>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="pp-muted small mb-0">No appointments booked yet. Open time slots below so pet owners can book visits with you.</p>
+        {% endif %}
+      </div>
+
+      <!-- Time Slots Setup -->
+      <div id="slots" class="pp-card pp-reveal" style="--delay: 200ms;">
+        <h2 class="pp-heading h5 mb-3">Manage Clinic Time Slots</h2>
+
+        <div class="row g-3 mb-4">
+          <!-- Single Slot -->
+          <div class="col-md-6">
+            <div class="p-3 rounded-4 h-100" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
+              <div class="fw-semibold small mb-2">Add Single Slot</div>
+              <form method="post" action="{% url 'doctor_create_slot' %}" class="row g-2 align-items-end m-0">
+                {% csrf_token %}
+                <div class="col-6">
+                  <label class="pp-label" for="{{ slot_form.slot_date.id_for_label }}">Date</label>
+                  {{ slot_form.slot_date }}
+                </div>
+                <div class="col-6">
+                  <label class="pp-label" for="{{ slot_form.slot_time.id_for_label }}">Time</label>
+                  {{ slot_form.slot_time }}
+                </div>
+                <div class="col-12 mt-2">
+                  <button type="submit" class="pp-btn pp-btn-primary pp-btn-sm w-100">Add Slot</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Quick Day Batch -->
+          <div class="col-md-6">
+            <div class="p-3 rounded-4 h-100 d-flex flex-column justify-content-between" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
+              <div>
+                <div class="fw-semibold small mb-1">Quick-Generate Day Slots</div>
+                <p class="pp-muted small mb-2">Creates 10:00 AM, 10:30 AM, 11:00 AM, 4:00 PM &amp; 4:30 PM slots for one date.</p>
+              </div>
+              <form method="post" action="{% url 'doctor_generate_slots' %}" class="d-flex gap-2 m-0">
+                {% csrf_token %}
+                <input type="date" name="preset_date" value="{{ today_iso }}" min="{{ today_iso }}" class="pp-input py-1 px-2" required />
+                <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm flex-shrink-0">Generate</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        {% if slots %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for slot in slots %}
+              <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded-pill" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline); font-size: 0.82rem;">
+                <span class="tabular-nums fw-medium">{{ slot.slot_date|date:"d M" }} &middot; {{ slot.slot_time|time:"h:i A" }}</span>
+                {% if slot.is_available %}
+                  <span class="pp-pill pp-pill-ok">Open</span>
+                  <form method="post" action="{% url 'doctor_delete_slot' slot.pk %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="pp-icon-btn" style="width: 22px; height: 22px;" title="Remove slot" aria-label="Remove slot">&times;</button>
+                  </form>
+                {% else %}
+                  <span class="pp-pill pp-pill-muted">Booked</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="pp-muted small mb-0">No upcoming time slots open yet.</p>
+        {% endif %}
       </div>
     </div>
   </div>

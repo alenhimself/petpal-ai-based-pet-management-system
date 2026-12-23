@@ -9,6 +9,8 @@ urlpatterns = [
     path('', views.home, name='home'),
     path('', include('accounts.urls')),
     path('', include('pets.urls')),
+    path('', include('doctors.urls')),
+    path('', include('bookings.urls')),
     path('', include('store.urls')),
     path('dj-admin/', admin.site.urls),
 ]

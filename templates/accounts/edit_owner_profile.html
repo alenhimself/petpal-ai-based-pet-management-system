@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profile &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 pp-reveal">
+      <div class="pp-card p-4 p-md-5">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h1 class="pp-heading h3 mb-1">Account Details</h1>
+            <p class="pp-muted small mb-0">Keep your phone and delivery address up to date.</p>
+          </div>
+          <a href="{% url 'owner_dashboard' %}" class="pp-link small">&lsaquo; Dashboard</a>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.full_name.id_for_label }}">Full name</label>
+              {{ form.full_name }}
+              {% for err in form.full_name.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="pp-label" for="{{ form.phone.id_for_label }}">Phone</label>
+              {{ form.phone }}
+              {% for err in form.phone.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="pp-label" for="{{ form.street.id_for_label }}">Street / House</label>
+              {{ form.street }}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.city.id_for_label }}">City</label>
+              {{ form.city }}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.state.id_for_label }}">State</label>
+              {{ form.state }}
+            </div>
+            <div class="col-sm-4">
+              <label class="pp-label" for="{{ form.zip_code.id_for_label }}">ZIP / PIN code</label>
+              {{ form.zip_code }}
+            </div>
+          </div>
+
+          <button type="submit" class="pp-btn pp-btn-primary w-100 mt-4">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

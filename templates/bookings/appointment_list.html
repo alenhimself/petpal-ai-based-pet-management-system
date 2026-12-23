@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}My Appointments &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 pp-reveal">
+    <div>
+      <h1 class="pp-heading h2 mb-1">My Appointments</h1>
+      <p class="pp-muted small mb-0">View upcoming clinic visits, receipts, and digital prescriptions.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'owner_dashboard' %}" class="pp-btn pp-btn-secondary pp-btn-sm">Dashboard</a>
+      <a href="{% url 'book_appointment' %}" class="pp-btn pp-btn-primary pp-btn-sm">+ Book Visit</a>
+    </div>
+  </div>
+
+  <div class="pp-card pp-reveal">
+    {% if appointments %}
+      <div class="table-responsive">
+        <table class="pp-table">
+          <thead>
+            <tr>
+              <th>Booking #</th>
+              <th>Pet</th>
+              <th>Doctor</th>
+              <th>Schedule</th>
+              <th>Fee</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for appt in appointments %}
+              <tr>
+                <td class="fw-semibold tabular-nums">{{ appt.booking_code }}</td>
+                <td>
+                  <div class="fw-semibold">{{ appt.pet.name }}</div>
+                  <div class="pp-muted small">{{ appt.get_service_type_display }}</div>
+                </td>
+                <td>{{ appt.doctor }}</td>
+                <td class="tabular-nums small">
+                  {{ appt.slot.slot_date|date:"d M Y" }} &middot; {{ appt.slot.slot_time|time:"h:i A" }}
+                </td>
+                <td class="tabular-nums">&#8377;{{ appt.fee }}</td>
+                <td>
+                  <span class="pp-pill {% if appt.status == 'completed' %}pp-pill-ok{% elif appt.status == 'confirmed' %}pp-pill-accent{% else %}pp-pill-muted{% endif %}">
+                    {{ appt.get_status_display }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <a href="{% url 'appointment_detail' appt.booking_code %}" class="pp-btn pp-btn-secondary pp-btn-sm">
+                      {% if appt.prescription %}Rx &amp; Receipt{% else %}View{% endif %}
+                    </a>
+                    {% if appt.status == 'confirmed' or appt.status == 'pending' %}
+                      <form method="post" action="{% url 'cancel_appointment' appt.booking_code %}" class="m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="pp-btn pp-btn-secondary pp-btn-sm">Cancel</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="pp-muted small mb-0">You have not booked any appointments yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import DoctorRegistrationForm, LoginForm, OwnerRegistrationForm
+from .forms import DoctorRegistrationForm, LoginForm, OwnerProfileForm, OwnerRegistrationForm
 from .models import DoctorProfile, OwnerProfile, User
 
 
@@ -161,12 +161,30 @@ def pending_approval(request):
 
 @role_required([User.Role.OWNER])
 def owner_dashboard(request):
+    from django.utils import timezone
+    from bookings.models import Appointment
     from pets.models import Pet
     from store.models import CartItem, Order
 
     profile = OwnerProfile.objects.filter(user=request.user).first()
     pets = list(Pet.objects.filter(owner=profile)[:6]) if profile else []
     pet_count = Pet.objects.filter(owner=profile).count() if profile else 0
+    upcoming_visits = (
+        list(
+            Appointment.objects.filter(owner=profile)
+            .exclude(status=Appointment.Status.CANCELLED)
+            .select_related('pet', 'doctor', 'slot', 'prescription')
+            .order_by('slot__slot_date', 'slot__slot_time')[:5]
+        )
+        if profile else []
+    )
+    visit_count = (
+        Appointment.objects.filter(
+            owner=profile,
+            slot__slot_date__gte=timezone.localdate(),
+        ).exclude(status__in=[Appointment.Status.CANCELLED, Appointment.Status.COMPLETED]).count()
+        if profile else 0
+    )
     recent_orders = (
         Order.objects.filter(owner=profile).select_related('transaction')[:5]
         if profile else []
@@ -180,16 +198,75 @@ def owner_dashboard(request):
         'profile': profile,
         'pets': pets,
         'pet_count': pet_count,
+        'upcoming_visits': upcoming_visits,
+        'visit_count': visit_count,
         'order_count': order_count,
         'cart_count': cart_count,
         'recent_orders': recent_orders,
     })
 
 
+@role_required([User.Role.OWNER])
+def edit_owner_profile(request):
+    from store.views import _parse_owner_address
+
+    profile, _ = OwnerProfile.objects.get_or_create(
+        user=request.user,
+        defaults={'full_name': request.user.username},
+    )
+    initial = {
+        'full_name': profile.full_name,
+        'phone': profile.phone,
+        **_parse_owner_address(profile.address),
+    }
+    form = OwnerProfileForm(request.POST or None, initial=initial)
+    if request.method == 'POST' and form.is_valid():
+        profile.full_name = form.cleaned_data['full_name'].strip()
+        profile.phone = form.cleaned_data.get('phone', '').strip()
+        profile.address = form.composed_address()
+        profile.save(update_fields=['full_name', 'phone', 'address'])
+        messages.success(request, 'Profile details updated.')
+        return redirect('owner_dashboard')
+    return render(request, 'accounts/edit_owner_profile.html', {'form': form, 'profile': profile})
+
+
 @role_required([User.Role.DOCTOR])
 def doctor_dashboard(request):
+    from django.utils import timezone
+    from bookings.models import Appointment
+    from doctors.forms import DoctorSlotForm
+    from doctors.models import DoctorSlot, Prescription
+
     profile = DoctorProfile.objects.filter(user=request.user).first()
-    return render(request, 'accounts/dashboard_doctor.html', {'profile': profile})
+    today = timezone.localdate()
+    slots = (
+        list(DoctorSlot.objects.filter(doctor=profile, slot_date__gte=today).order_by('slot_date', 'slot_time'))
+        if profile else []
+    )
+    appointments = (
+        list(
+            Appointment.objects.filter(doctor=profile)
+            .select_related('pet', 'owner', 'slot', 'prescription')
+            .order_by('slot__slot_date', 'slot__slot_time')
+        )
+        if profile else []
+    )
+    open_slot_count = sum(1 for s in slots if s.is_available)
+    queue_count = sum(1 for a in appointments if a.status in (Appointment.Status.PENDING, Appointment.Status.CONFIRMED))
+    completed_count = sum(1 for a in appointments if a.status == Appointment.Status.COMPLETED)
+    rx_count = Prescription.objects.filter(doctor=profile).count() if profile else 0
+
+    return render(request, 'accounts/dashboard_doctor.html', {
+        'profile': profile,
+        'slots': slots,
+        'appointments': appointments,
+        'slot_form': DoctorSlotForm(initial={'slot_date': today}),
+        'today_iso': today.isoformat(),
+        'open_slot_count': open_slot_count,
+        'queue_count': queue_count,
+        'completed_count': completed_count,
+        'rx_count': rx_count,
+    })
 
 
 def _extract_location_label(address):

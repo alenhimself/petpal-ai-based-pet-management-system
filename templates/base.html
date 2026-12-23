@@ -47,7 +47,11 @@
 
       <div class="d-none d-md-flex align-items-center gap-2">
         <a class="pp-nav-link" href="{% url 'home' %}#breed-ai">Breed AI</a>
-        <a class="pp-nav-link" href="{% url 'home' %}#care">Vet Care</a>
+        {% if user.is_authenticated and user.is_owner %}
+          <a class="pp-nav-link" href="{% url 'book_appointment' %}">Appointments</a>
+        {% else %}
+          <a class="pp-nav-link" href="{% url 'home' %}#care">Vet Care</a>
+        {% endif %}
         <a class="pp-nav-link" href="{% url 'store_catalog' %}">Store</a>
       </div>
 
@@ -78,8 +82,11 @@
   {% if messages %}
     <div class="container pt-3 pp-reveal">
       {% for message in messages %}
-        <div class="pp-alert {% if 'error' in message.tags %}pp-alert-error{% elif 'success' in message.tags %}pp-alert-success{% endif %} mb-2">
-          {{ message }}
+        <div class="pp-alert {% if 'error' in message.tags %}pp-alert-error{% elif 'success' in message.tags %}pp-alert-success{% endif %} mb-2 d-flex align-items-center justify-content-between gap-2 alert fade show" role="alert">
+          <span>{{ message }}</span>
+          <button type="button" class="pp-icon-btn" style="width: 24px; height: 24px; border: none;" data-bs-dismiss="alert" aria-label="Close">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
         </div>
       {% endfor %}
     </div>

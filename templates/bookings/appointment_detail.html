@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Appointment {{ appointment.booking_code }} &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 pp-reveal">
+      <div class="pp-card p-4 p-md-5 mb-4">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-start justify-content-between gap-3 pb-4 mb-4" style="border-bottom: 1px solid var(--border-hairline);">
+          <div>
+            <span class="pp-pill {% if appointment.status == 'completed' %}pp-pill-ok{% elif appointment.status == 'cancelled' %}pp-pill-muted{% else %}pp-pill-accent{% endif %} mb-2">
+              {{ appointment.get_status_display }}
+            </span>
+            <h1 class="pp-heading h2 mb-1">Visit {{ appointment.booking_code }}</h1>
+            <p class="pp-muted small mb-0">
+              {% if appointment.transaction %}Receipt: <strong class="tabular-nums">{{ appointment.transaction.receipt_no }}</strong> &middot; {% endif %}
+              {{ appointment.slot.slot_date|date:"d M Y" }} at {{ appointment.slot.slot_time|time:"h:i A" }}
+            </p>
+          </div>
+          <div class="text-sm-end">
+            <div class="pp-muted small">Consultation Fee</div>
+            <div class="pp-heading h3 mb-0 tabular-nums">&#8377;{{ appointment.fee }}</div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4 small">
+          <div class="col-sm-6">
+            <div class="p-3 rounded-4" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
+              <div class="pp-stat-label mb-1">Pet Patient</div>
+              <div class="fw-semibold">{{ appointment.pet.name }}</div>
+              <div class="pp-muted">
+                {{ appointment.pet.get_species_display }}{% if appointment.pet.breed %} &middot; {{ appointment.pet.breed }}{% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-4" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
+              <div class="pp-stat-label mb-1">Veterinarian</div>
+              <div class="fw-semibold">{{ appointment.doctor }}</div>
+              <div class="pp-muted">{{ appointment.doctor.specialization }}</div>
+            </div>
+          </div>
+        </div>
+
+        {% if appointment.notes %}
+          <div class="mb-4">
+            <div class="pp-stat-label mb-1">Visit Reason / Notes</div>
+            <div class="small">{{ appointment.notes }}</div>
+          </div>
+        {% endif %}
+
+        {% if prescription %}
+          <div class="p-4 rounded-4 mb-4" style="background: var(--bg-surface-alt); border: 1px solid var(--border-hairline);">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h2 class="pp-heading h5 mb-0">Digital Prescription</h2>
+              <span class="pp-muted small">Issued {{ prescription.issued_at|date:"d M Y" }}</span>
+            </div>
+            <div class="mb-2 small"><strong>Diagnosis:</strong> {{ prescription.diagnosis }}</div>
+            <div class="mb-2 small"><strong>Medications:</strong><br />{{ prescription.medications|linebreaksbr }}</div>
+            {% if prescription.instructions %}
+              <div class="small mb-0"><strong>Instructions:</strong><br />{{ prescription.instructions|linebreaksbr }}</div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" onclick="window.print()" class="pp-btn pp-btn-secondary pp-btn-sm">Print Visit Summary</button>
+          {% if user.is_owner %}
+            <a href="{% url 'appointment_list' %}" class="pp-btn pp-btn-primary pp-btn-sm">All Appointments</a>
+          {% elif user.is_doctor %}
+            <a href="{% url 'doctor_dashboard' %}" class="pp-btn pp-btn-primary pp-btn-sm">Doctor Queue</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

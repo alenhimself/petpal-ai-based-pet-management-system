@@ -224,3 +224,37 @@ class DoctorRegistrationForm(UserCreationForm):
                 is_approved=False,
             )
         return user
+
+
+class OwnerProfileForm(forms.Form):
+    full_name = forms.CharField(max_length=120, widget=forms.TextInput(attrs={'placeholder': 'Full name'}))
+    phone = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={'placeholder': '+91 98765 43210'}))
+    street = forms.CharField(
+        label='Street / House',
+        max_length=160,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': 'House / Flat, Street'}),
+    )
+    city = forms.CharField(max_length=80, required=False, widget=forms.TextInput(attrs={'placeholder': 'City'}))
+    state = forms.CharField(max_length=80, required=False, widget=forms.TextInput(attrs={'placeholder': 'State'}))
+    zip_code = forms.CharField(
+        label='ZIP / PIN code',
+        max_length=12,
+        required=False,
+        widget=forms.TextInput(attrs={'placeholder': '682016', 'inputmode': 'numeric'}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _apply_input_classes(self.fields)
+
+    def composed_address(self):
+        street = self.cleaned_data.get('street', '').strip()
+        city = self.cleaned_data.get('city', '').strip()
+        state = self.cleaned_data.get('state', '').strip()
+        zip_code = self.cleaned_data.get('zip_code', '').strip()
+        parts = [p for p in (street, city, state) if p]
+        base = ', '.join(parts)
+        if zip_code:
+            base = f'{base} - {zip_code}' if base else zip_code
+        return base

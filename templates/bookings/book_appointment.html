@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Book Appointment &mdash; Petpal{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mb-4 pp-reveal">
+    <div>
+      <h1 class="pp-heading h2 mb-1">Book Veterinary Visit</h1>
+      <p class="pp-muted small mb-0">Choose your pet, pick an approved veterinarian, and reserve a live time slot.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'owner_dashboard' %}" class="pp-btn pp-btn-secondary pp-btn-sm">Dashboard</a>
+      <a href="{% url 'appointment_list' %}" class="pp-btn pp-btn-secondary pp-btn-sm">My Appointments</a>
+    </div>
+  </div>
+
+  {% if not has_pets %}
+    <div class="pp-card text-center py-5 pp-reveal">
+      <h2 class="pp-heading h4 mb-2">Add a pet first</h2>
+      <p class="pp-muted small mb-4">You need at least one pet profile before booking a veterinary appointment.</p>
+      <a href="{% url 'pet_create' %}" class="pp-btn pp-btn-primary">+ Add Your Pet</a>
+    </div>
+  {% else %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row g-4">
+        <!-- Step 1: Pet & Visit Details -->
+        <div class="col-lg-4 pp-reveal">
+          <div class="pp-card">
+            <h2 class="pp-heading h5 mb-3">1. Visit Details</h2>
+            <div class="mb-3">
+              <label class="pp-label" for="{{ form.pet.id_for_label }}">{{ form.pet.label }}</label>
+              {{ form.pet }}
+              {% for err in form.pet.errors %}<div class="pp-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label class="pp-label" for="{{ form.service_type.id_for_label }}">{{ form.service_type.label }}</label>
+              {{ form.service_type }}
+            </div>
+            <div class="mb-3">
+              <label class="pp-label" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+              {{ form.notes }}
+            </div>
+            <button type="submit" class="pp-btn pp-btn-primary w-100">Confirm &amp; Pay Slot</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Doctor & Open Slots -->
+        <div class="col-lg-8 pp-reveal" style="--delay: 80ms;">
+          <div class="d-flex flex-column gap-3">
+            {% if doctor_cards %}
+              {% for item in doctor_cards %}
+                <div class="pp-card">
+                  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3">
+                    <div>
+                      <h2 class="pp-heading h5 mb-1">{{ item.doctor }}</h2>
+                      <div class="pp-muted small">{{ item.doctor.specialization }}</div>
+                    </div>
+                    <span class="pp-pill pp-pill-accent tabular-nums">Fee: &#8377;{{ item.doctor.consultation_fee }}</span>
+                  </div>
+
+                  {% if item.open_slots %}
+                    <div class="d-flex flex-wrap gap-2">
+                      {% for slot in item.open_slots %}
+                        <label class="pp-slot-choice">
+                          <input type="radio" name="slot_id" value="{{ slot.pk }}" class="d-none" required />
+                          <span class="pp-btn pp-btn-secondary pp-btn-sm tabular-nums">
+                            {{ slot.slot_date|date:"d M" }} &middot; {{ slot.slot_time|time:"h:i A" }}
+                          </span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% else %}
+                    <p class="pp-muted small mb-0">No open slots published yet by this doctor.</p>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="pp-card text-center py-5">
+                <h2 class="pp-heading h5 mb-2">No approved veterinarians available yet</h2>
+                <p class="pp-muted small mb-0">Once a clinic admin approves a doctor and they open time slots, you can book right here.</p>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  var labels = document.querySelectorAll(".pp-slot-choice");
+  labels.forEach(function (lbl) {
+    var input = lbl.querySelector("input[type='radio']");
+    var pill = lbl.querySelector("span");
+    if (!input || !pill) return;
+    input.addEventListener("change", function () {
+      labels.forEach(function (other) {
+        var oPill = other.querySelector("span");
+        if (oPill) {
+          oPill.classList.remove("pp-btn-primary");
+          oPill.classList.add("pp-btn-secondary");
+        }
+      });
+      if (input.checked) {
+        pill.classList.remove("pp-btn-secondary");
+        pill.classList.add("pp-btn-primary");
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

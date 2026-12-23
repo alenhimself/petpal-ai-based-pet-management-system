@@ -45,7 +45,7 @@ class AccountsAuthTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Owner Dashboard')
         self.assertContains(res, 'Snowy')
-        self.assertContains(res, 'AI Breed Soon')
+        self.assertContains(res, 'Breed AI soon')
 
         profile = OwnerProfile.objects.get(user__email='maya@example.com')
         self.assertEqual(profile.user.username, 'maya')
