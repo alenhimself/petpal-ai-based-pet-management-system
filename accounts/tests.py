@@ -139,8 +139,8 @@ class AccountsAuthTests(TestCase):
         )
         self.assertEqual(ok.status_code, 200)
         self.assertContains(ok, 'Admin Dashboard')
-        self.assertContains(ok, 'Pet Breeds')
-        self.assertContains(ok, 'Top User Locations')
+        self.assertContains(ok, 'Most Registered Breeds')
+        self.assertContains(ok, 'Most Registered Locations')
 
     def test_admin_analytics_and_tabs_render_breed_and_location_stats(self):
         owner = OwnerProfile.objects.create(
@@ -162,6 +162,27 @@ class AccountsAuthTests(TestCase):
         self.assertEqual(overview.status_code, 200)
         self.assertContains(overview, 'Toy Poodle')
         self.assertContains(overview, 'Kochi, Kerala')
+        self.assertContains(overview, 'donut-data-breeds')
+        self.assertContains(overview, 'donut-data-locations')
+        self.assertContains(overview, 'donut-data-categories')
+
+        # Clicking a slice filters the Users & Pets tab
+        loc_filtered = self.client.get(
+            reverse('admin_dashboard'),
+            {'tab': 'users', 'location': 'Kochi, Kerala'},
+            HTTP_HOST='127.0.0.1',
+        )
+        self.assertEqual(loc_filtered.status_code, 200)
+        self.assertContains(loc_filtered, 'Tina Jose')
+
+        breed_filtered = self.client.get(
+            reverse('admin_dashboard'),
+            {'tab': 'users', 'breed': 'Toy Poodle'},
+            HTTP_HOST='127.0.0.1',
+        )
+        self.assertEqual(breed_filtered.status_code, 200)
+        self.assertContains(breed_filtered, 'Puff')
+        self.assertNotContains(breed_filtered, 'Luna')
 
         for tab in ('doctors', 'store', 'orders', 'users'):
             res = self.client.get(reverse('admin_dashboard'), {'tab': tab}, HTTP_HOST='127.0.0.1')

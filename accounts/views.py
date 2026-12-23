@@ -208,51 +208,118 @@ def _extract_location_label(address):
 @role_required([User.Role.ADMIN], login_url='admin_login')
 def admin_dashboard(request):
     from collections import Counter
+    from urllib.parse import urlencode
     from django.db.models import Count, F
     from django.urls import reverse
     from pets.models import Pet
     from store.forms import ProductForm
     from store.models import Order, OrderItem, Product, Transaction
 
+    CHART_COLORS = ['#0071e3', '#34c759', '#ff9f0a', '#af52de', '#5ac8fa', '#ff375f']
+
     active_tab = request.GET.get('tab', 'overview').strip()
     valid_tabs = {'overview', 'doctors', 'store', 'orders', 'users'}
     if active_tab not in valid_tabs:
         active_tab = 'overview'
 
+    filter_breed = request.GET.get('breed', '').strip()
+    filter_location = request.GET.get('location', '').strip()
+
     doctors = DoctorProfile.objects.select_related('user').order_by('is_approved', '-created_at')
-    owners = list(OwnerProfile.objects.select_related('user').annotate(pet_total=Count('pets')).order_by('-created_at'))
-    pets_qs = Pet.objects.select_related('owner').all()
+    all_owners = list(OwnerProfile.objects.select_related('user').annotate(pet_total=Count('pets')).order_by('-created_at'))
+    all_pets = list(Pet.objects.select_related('owner').all())
     products = Product.objects.all()
     orders = Order.objects.select_related('owner', 'transaction').prefetch_related('items__product')[:25]
     transactions = Transaction.objects.select_related('owner', 'order')[:25]
     revenue = Transaction.objects.filter(status=Transaction.Status.PAID).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
 
-    # Pet & Breed Analytics
-    total_pets = pets_qs.count()
-    dog_count = pets_qs.filter(species=Pet.Species.DOG).count()
-    cat_count = pets_qs.filter(species=Pet.Species.CAT).count()
+    # Pet & Breed Analytics + Donut Data
+    total_pets = len(all_pets)
+    dog_count = sum(1 for p in all_pets if p.species == Pet.Species.DOG)
+    cat_count = sum(1 for p in all_pets if p.species == Pet.Species.CAT)
+    pending_ai_breeds = sum(1 for p in all_pets if not (p.breed and p.breed.strip()))
     dog_pct = round((dog_count / total_pets) * 100) if total_pets else 0
     cat_pct = (100 - dog_pct) if total_pets else 0
 
     breed_counter = Counter()
-    for pet in pets_qs:
-        label = pet.breed.strip() if pet.breed and pet.breed.strip() else f'{pet.get_species_display()} · Breed pending AI'
+    for pet in all_pets:
+        label = pet.breed.strip() if pet.breed and pet.breed.strip() else 'Breed Pending AI'
         breed_counter[label] += 1
-    max_breed = max(breed_counter.values(), default=1)
-    top_breeds = [
-        {'label': name, 'count': count, 'pct': round((count / max_breed) * 100)}
-        for name, count in breed_counter.most_common(6)
-    ]
 
-    # Location Analytics
-    loc_counter = Counter(_extract_location_label(o.address) for o in owners)
-    max_loc = max(loc_counter.values(), default=1)
-    top_locations = [
-        {'label': loc, 'count': count, 'pct': round((count / max_loc) * 100)}
-        for loc, count in loc_counter.most_common(6)
-    ]
+    admin_url = reverse('admin_dashboard')
+    breed_slices = []
+    for idx, (name, count) in enumerate(breed_counter.most_common(6)):
+        pct = round((count / total_pets) * 100, 1) if total_pets else 0
+        breed_slices.append({
+            'label': name,
+            'count': count,
+            'pct': pct,
+            'unit': 'pet' if count == 1 else 'pets',
+            'color': CHART_COLORS[idx % len(CHART_COLORS)],
+            'url': f"{admin_url}?{urlencode({'tab': 'users', 'breed': name})}",
+        })
 
-    # Store & Order Analytics
+    # Location Analytics + Donut Data
+    total_owners = len(all_owners)
+    loc_counter = Counter(_extract_location_label(o.address) for o in all_owners)
+    location_slices = []
+    for idx, (loc, count) in enumerate(loc_counter.most_common(6)):
+        pct = round((count / total_owners) * 100, 1) if total_owners else 0
+        location_slices.append({
+            'label': loc,
+            'count': count,
+            'pct': pct,
+            'unit': 'user' if count == 1 else 'users',
+            'color': CHART_COLORS[idx % len(CHART_COLORS)],
+            'url': f"{admin_url}?{urlencode({'tab': 'users', 'location': loc})}",
+        })
+
+    # Store Category Analytics (Revenue if orders exist, else active stock units)
+    cat_labels = dict(Product.Category.choices)
+    cat_sales = list(
+        OrderItem.objects
+        .values('product__category')
+        .annotate(val=Sum(F('quantity') * F('unit_price')), units=Sum('quantity'))
+        .order_by('-val')
+    )
+    if cat_sales:
+        cat_mode = 'sales'
+        total_cat_val = sum((float(c['val']) for c in cat_sales), 0.0) or 1.0
+        category_slices = [
+            {
+                'label': cat_labels.get(c['product__category'], c['product__category']),
+                'count': int(c['units']),
+                'display': f"₹{c['val']:.2f}",
+                'pct': round((float(c['val']) / total_cat_val) * 100, 1),
+                'unit': 'sold',
+                'color': CHART_COLORS[idx % len(CHART_COLORS)],
+                'url': f"{admin_url}?tab=store",
+            }
+            for idx, c in enumerate(cat_sales)
+        ]
+    else:
+        cat_mode = 'stock'
+        cat_stock = list(
+            products.filter(is_active=True)
+            .values('category')
+            .annotate(units=Sum('stock_qty'))
+            .order_by('-units')
+        )
+        total_stock_units = sum((c['units'] or 0 for c in cat_stock), 0) or 1
+        category_slices = [
+            {
+                'label': cat_labels.get(c['category'], c['category']),
+                'count': int(c['units'] or 0),
+                'display': f"{int(c['units'] or 0)} units",
+                'pct': round(((c['units'] or 0) / total_stock_units) * 100, 1),
+                'unit': 'in stock',
+                'color': CHART_COLORS[idx % len(CHART_COLORS)],
+                'url': f"{admin_url}?tab=store",
+            }
+            for idx, c in enumerate(cat_stock)
+        ]
+
+    # Top Selling & Low Stock
     top_selling = list(
         OrderItem.objects
         .values('product__name')
@@ -269,19 +336,36 @@ def admin_dashboard(request):
     }
     low_stock_list = list(products.filter(stock_qty__lte=5).order_by('stock_qty')[:6])
 
+    # Users & Pets tab filtering when clicked from pie charts
+    filtered_owners = all_owners
+    if filter_location:
+        filtered_owners = [o for o in all_owners if _extract_location_label(o.address) == filter_location]
+
+    filtered_pets = all_pets
+    if filter_breed:
+        if filter_breed == 'Breed Pending AI':
+            filtered_pets = [p for p in all_pets if not (p.breed and p.breed.strip())]
+        else:
+            filtered_pets = [p for p in all_pets if (p.breed or '').strip() == filter_breed]
+
     context = {
         'active_tab': active_tab,
+        'filter_breed': filter_breed,
+        'filter_location': filter_location,
         'doctors': doctors,
-        'owners': owners,
-        'pets': list(pets_qs[:25]),
-        'total_owners': len(owners),
+        'owners': filtered_owners,
+        'pets': filtered_pets[:40],
+        'total_owners': total_owners,
         'total_pets': total_pets,
         'dog_count': dog_count,
         'cat_count': cat_count,
         'dog_pct': dog_pct,
         'cat_pct': cat_pct,
-        'top_breeds': top_breeds,
-        'top_locations': top_locations,
+        'pending_ai_breeds': pending_ai_breeds,
+        'breed_slices': breed_slices,
+        'location_slices': location_slices,
+        'category_slices': category_slices,
+        'cat_mode': cat_mode,
         'total_doctors': doctors.count(),
         'pending_doctors': doctors.filter(is_approved=False).count(),
         'approved_doctors': doctors.filter(is_approved=True).count(),

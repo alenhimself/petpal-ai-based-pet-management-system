@@ -50,7 +50,7 @@
           <h1 class="pp-heading h2 mb-1">Admin Dashboard</h1>
           <p class="pp-muted small mb-0">
             {% if active_tab == 'overview' %}
-              Live user demographics, breed distribution, inventory health, and revenue.
+              Click any chart slice or legend item to inspect breed, location, and store breakdowns.
             {% elif active_tab == 'doctors' %}
               Review veterinarian applications, verify specializations, and approve clinic access.
             {% elif active_tab == 'store' %}
@@ -73,7 +73,6 @@
       </div>
 
       {% if active_tab == 'overview' %}
-        <!-- Pending Doctors Alert -->
         {% if pending_doctors %}
           <div class="pp-alert pp-reveal d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2" style="border-color: rgba(245, 158, 11, 0.35);">
             <div>
@@ -114,146 +113,230 @@
           </div>
         </div>
 
-        <!-- 2x2 Analytics Grid -->
+        <!-- Key Insights Strip -->
+        <div class="pp-card pp-reveal" style="--delay: 170ms;">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <div class="pp-stat-label mb-1">Platform Snapshot</div>
+              <div class="small pp-muted">
+                {% if breed_slices %}
+                  Top breed: <strong class="text-body">{{ breed_slices.0.label }}</strong> ({{ breed_slices.0.pct }}%) &middot;
+                {% endif %}
+                {% if location_slices %}
+                  Top city: <strong class="text-body">{{ location_slices.0.label }}</strong> ({{ location_slices.0.pct }}%) &middot;
+                {% endif %}
+                AI breed queue: <strong class="text-body tabular-nums">{{ pending_ai_breeds }}</strong> pet{{ pending_ai_breeds|pluralize }}
+              </div>
+            </div>
+            <a href="{% url 'admin_dashboard' %}?tab=users" class="pp-link small">Inspect all users &amp; pets &rsaquo;</a>
+          </div>
+        </div>
+
+        <!-- Interactive Clickable Pie / Donut Charts -->
         <div class="row g-3">
-          <!-- 1. Dog / Cat & Top Breeds -->
-          <div class="col-lg-6 pp-reveal" style="--delay: 180ms;">
-            <div class="pp-card h-100">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <h2 class="pp-heading h5 mb-0">Pet Breeds &amp; Species</h2>
-                <span class="pp-pill pp-pill-muted tabular-nums">{{ total_pets }} total</span>
-              </div>
-
-              {% if total_pets %}
-                <div class="mb-4">
-                  <div class="d-flex justify-content-between small mb-1">
-                    <span class="fw-medium">Dogs ({{ dog_pct }}%)</span>
-                    <span class="pp-muted">Cats ({{ cat_pct }}%)</span>
+          <!-- 1. Registered Breeds Donut Chart -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 190ms;">
+            <div class="pp-card h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div>
+                    <h2 class="pp-heading h5 mb-0">Most Registered Breeds</h2>
+                    <div class="pp-muted small">Click a slice to inspect matching pets</div>
                   </div>
-                  <div class="pp-bar-track d-flex">
-                    <div class="pp-bar-fill" style="width: {{ dog_pct }}%; border-radius: 0;"></div>
-                    <div class="pp-bar-fill pp-bar-fill-ok" style="width: {{ cat_pct }}%; border-radius: 0;"></div>
-                  </div>
+                  <span class="pp-pill pp-pill-muted tabular-nums">{{ total_pets }} pets</span>
                 </div>
 
-                <div class="d-flex flex-column gap-3">
-                  {% for item in top_breeds %}
-                    <div>
-                      <div class="d-flex justify-content-between small mb-1">
-                        <span class="fw-medium">{{ item.label }}</span>
-                        <span class="tabular-nums pp-muted">{{ item.count }}</span>
-                      </div>
-                      <div class="pp-bar-track">
-                        <div class="pp-bar-fill" style="width: {{ item.pct }}%;"></div>
+                {% if breed_slices %}
+                  <div class="pp-donut-wrap" data-donut-chart="breeds">
+                    <div class="pp-donut-box">
+                      <svg class="pp-donut-svg" viewBox="0 0 140 140" role="img" aria-label="Registered pet breeds chart"></svg>
+                      <div class="pp-donut-center">
+                        <div class="pp-heading h4 mb-0 tabular-nums" data-donut-pct>{{ breed_slices.0.pct }}%</div>
+                        <div class="pp-muted text-truncate px-2" style="font-size: 0.72rem; max-width: 110px;" data-donut-title>{{ breed_slices.0.label }}</div>
+                        <div class="pp-muted tabular-nums" style="font-size: 0.7rem;" data-donut-sub>{{ breed_slices.0.count }} {{ breed_slices.0.unit }}</div>
                       </div>
                     </div>
-                  {% endfor %}
+
+                    <div class="pp-donut-legend" data-donut-legend>
+                      {% for s in breed_slices %}
+                        <button type="button" class="pp-legend-item {% if forloop.first %}is-active{% endif %}" data-slice-idx="{{ forloop.counter0 }}">
+                          <span class="d-flex align-items-center gap-2 overflow-hidden">
+                            <span class="pp-legend-swatch" style="background: {{ s.color }};"></span>
+                            <span class="text-truncate fw-medium">{{ s.label }}</span>
+                          </span>
+                          <span class="tabular-nums pp-muted flex-shrink-0">{{ s.count }} ({{ s.pct }}%)</span>
+                        </button>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% else %}
+                  <p class="pp-muted small mb-0">No pets registered yet. Add pets to visualize breed distribution.</p>
+                {% endif %}
+              </div>
+
+              {% if breed_slices %}
+                <div class="pt-3 mt-3 d-flex align-items-center justify-content-between" style="border-top: 1px solid var(--border-hairline);">
+                  <span class="pp-muted small tabular-nums">Dogs: {{ dog_count }} &middot; Cats: {{ cat_count }}</span>
+                  <a href="{{ breed_slices.0.url }}" class="pp-link small" data-donut-action="breeds">View {{ breed_slices.0.label }} &rsaquo;</a>
                 </div>
-              {% else %}
-                <p class="pp-muted small mb-0">No pets registered yet. Breed analytics will populate automatically as owners add pets.</p>
               {% endif %}
             </div>
           </div>
 
-          <!-- 2. Top User Signup Locations -->
-          <div class="col-lg-6 pp-reveal" style="--delay: 200ms;">
-            <div class="pp-card h-100">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <h2 class="pp-heading h5 mb-0">Top User Locations</h2>
-                <span class="pp-pill pp-pill-muted tabular-nums">{{ total_owners }} owners</span>
-              </div>
+          <!-- 2. Top User Locations Donut Chart -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 210ms;">
+            <div class="pp-card h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div>
+                    <h2 class="pp-heading h5 mb-0">Most Registered Locations</h2>
+                    <div class="pp-muted small">Click a city slice to filter owners</div>
+                  </div>
+                  <span class="pp-pill pp-pill-muted tabular-nums">{{ total_owners }} owners</span>
+                </div>
 
-              {% if top_locations %}
-                <div class="d-flex flex-column gap-3">
-                  {% for loc in top_locations %}
-                    <div>
-                      <div class="d-flex justify-content-between small mb-1">
-                        <span class="fw-medium">{{ loc.label }}</span>
-                        <span class="tabular-nums pp-muted">{{ loc.count }} user{{ loc.count|pluralize }}</span>
-                      </div>
-                      <div class="pp-bar-track">
-                        <div class="pp-bar-fill pp-bar-fill-muted" style="width: {{ loc.pct }}%;"></div>
+                {% if location_slices %}
+                  <div class="pp-donut-wrap" data-donut-chart="locations">
+                    <div class="pp-donut-box">
+                      <svg class="pp-donut-svg" viewBox="0 0 140 140" role="img" aria-label="Registered user locations chart"></svg>
+                      <div class="pp-donut-center">
+                        <div class="pp-heading h4 mb-0 tabular-nums" data-donut-pct>{{ location_slices.0.pct }}%</div>
+                        <div class="pp-muted text-truncate px-2" style="font-size: 0.72rem; max-width: 110px;" data-donut-title>{{ location_slices.0.label }}</div>
+                        <div class="pp-muted tabular-nums" style="font-size: 0.7rem;" data-donut-sub>{{ location_slices.0.count }} {{ location_slices.0.unit }}</div>
                       </div>
                     </div>
-                  {% endfor %}
+
+                    <div class="pp-donut-legend" data-donut-legend>
+                      {% for s in location_slices %}
+                        <button type="button" class="pp-legend-item {% if forloop.first %}is-active{% endif %}" data-slice-idx="{{ forloop.counter0 }}">
+                          <span class="d-flex align-items-center gap-2 overflow-hidden">
+                            <span class="pp-legend-swatch" style="background: {{ s.color }};"></span>
+                            <span class="text-truncate fw-medium">{{ s.label }}</span>
+                          </span>
+                          <span class="tabular-nums pp-muted flex-shrink-0">{{ s.count }} ({{ s.pct }}%)</span>
+                        </button>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% else %}
+                  <p class="pp-muted small mb-0">No owner signups yet.</p>
+                {% endif %}
+              </div>
+
+              {% if location_slices %}
+                <div class="pt-3 mt-3 d-flex align-items-center justify-content-between" style="border-top: 1px solid var(--border-hairline);">
+                  <span class="pp-muted small">Parsed from owner city &amp; state</span>
+                  <a href="{{ location_slices.0.url }}" class="pp-link small" data-donut-action="locations">View {{ location_slices.0.label }} &rsaquo;</a>
                 </div>
-              {% else %}
-                <p class="pp-muted small mb-0">No owner signups recorded yet.</p>
               {% endif %}
             </div>
           </div>
 
-          <!-- 3. Top Selling Products & Low Stock -->
-          <div class="col-lg-6 pp-reveal" style="--delay: 220ms;">
-            <div class="pp-card h-100">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <h2 class="pp-heading h5 mb-0">Store Performance</h2>
-                <a href="{% url 'admin_dashboard' %}?tab=store" class="pp-link small">Manage &rsaquo;</a>
+          <!-- 3. Store Category Breakdown Donut + Low Stock -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 230ms;">
+            <div class="pp-card h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div>
+                    <h2 class="pp-heading h5 mb-0">
+                      {% if cat_mode == 'sales' %}Store Revenue by Category{% else %}Store Inventory by Category{% endif %}
+                    </h2>
+                    <div class="pp-muted small">
+                      {% if cat_mode == 'sales' %}Sales distribution across product categories{% else %}Live stock units across categories{% endif %}
+                    </div>
+                  </div>
+                  <span class="pp-pill pp-pill-muted tabular-nums">{{ active_products }} active</span>
+                </div>
+
+                {% if category_slices %}
+                  <div class="pp-donut-wrap" data-donut-chart="categories">
+                    <div class="pp-donut-box">
+                      <svg class="pp-donut-svg" viewBox="0 0 140 140" role="img" aria-label="Store category distribution chart"></svg>
+                      <div class="pp-donut-center">
+                        <div class="pp-heading h4 mb-0 tabular-nums" data-donut-pct>{{ category_slices.0.pct }}%</div>
+                        <div class="pp-muted text-truncate px-2" style="font-size: 0.72rem; max-width: 110px;" data-donut-title>{{ category_slices.0.label }}</div>
+                        <div class="pp-muted tabular-nums" style="font-size: 0.7rem;" data-donut-sub>{{ category_slices.0.display }}</div>
+                      </div>
+                    </div>
+
+                    <div class="pp-donut-legend" data-donut-legend>
+                      {% for s in category_slices %}
+                        <button type="button" class="pp-legend-item {% if forloop.first %}is-active{% endif %}" data-slice-idx="{{ forloop.counter0 }}">
+                          <span class="d-flex align-items-center gap-2 overflow-hidden">
+                            <span class="pp-legend-swatch" style="background: {{ s.color }};"></span>
+                            <span class="text-truncate fw-medium">{{ s.label }}</span>
+                          </span>
+                          <span class="tabular-nums pp-muted flex-shrink-0">{{ s.display }}</span>
+                        </button>
+                      {% endfor %}
+                    </div>
+                  </div>
+                {% endif %}
               </div>
 
-              {% if top_selling %}
-                <div class="d-flex flex-column gap-3 mb-4">
-                  {% for item in top_selling %}
-                    <div>
-                      <div class="d-flex justify-content-between small mb-1">
-                        <span class="fw-medium text-truncate me-2">{{ item.product__name }}</span>
-                        <span class="tabular-nums pp-muted flex-shrink-0">{{ item.units }} sold &middot; &#8377;{{ item.rev }}</span>
-                      </div>
-                      <div class="pp-bar-track">
-                        <div class="pp-bar-fill pp-bar-fill-ok" style="width: {{ item.pct }}%;"></div>
+              <div class="pt-3 mt-3 d-flex align-items-center justify-content-between" style="border-top: 1px solid var(--border-hairline);">
+                <span class="pp-muted small">
+                  {% if low_stock_products %}{{ low_stock_products }} low-stock item{{ low_stock_products|pluralize }}{% else %}Stock levels healthy{% endif %}
+                </span>
+                <a href="{% url 'admin_dashboard' %}?tab=store" class="pp-link small" data-donut-action="categories">Manage store &rsaquo;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Top Products & Order Pipeline -->
+          <div class="col-lg-6 pp-reveal" style="--delay: 250ms;">
+            <div class="pp-card h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <h2 class="pp-heading h5 mb-0">Order Pipeline &amp; Top Items</h2>
+                  <a href="{% url 'admin_dashboard' %}?tab=orders" class="pp-link small">View orders &rsaquo;</a>
+                </div>
+
+                <div class="row g-2 mb-4">
+                  {% for label, count in order_status_counts.items %}
+                    <div class="col-6">
+                      <div class="p-3 rounded-4" style="background: var(--bg-canvas);">
+                        <div class="pp-stat-label">{{ label }}</div>
+                        <div class="pp-heading h3 mb-0 tabular-nums">{{ count }}</div>
                       </div>
                     </div>
                   {% endfor %}
                 </div>
-              {% else %}
-                <p class="pp-muted small mb-3">No store sales yet — top-selling items will appear here after the first checkout.</p>
-              {% endif %}
 
-              <div class="pt-3" style="border-top: 1px solid var(--border-hairline);">
-                <div class="pp-stat-label mb-2">Stock Alerts (&le; 5 left)</div>
-                {% if low_stock_list %}
+                {% if top_selling %}
+                  <div class="pp-stat-label mb-2">Best-Selling Products</div>
                   <div class="d-flex flex-column gap-2">
-                    {% for item in low_stock_list %}
+                    {% for item in top_selling %}
                       <div class="d-flex justify-content-between small">
-                        <span class="text-truncate me-2">{{ item.name }}</span>
-                        <span class="pp-pill pp-pill-warn tabular-nums">{{ item.stock_qty }} left</span>
+                        <span class="text-truncate me-2 fw-medium">{{ item.product__name }}</span>
+                        <span class="tabular-nums pp-muted flex-shrink-0">{{ item.units }} sold &middot; &#8377;{{ item.rev }}</span>
                       </div>
                     {% endfor %}
                   </div>
                 {% else %}
-                  <span class="pp-pill pp-pill-ok">All {{ active_products }} products well stocked</span>
+                  <p class="pp-muted small mb-0">Top-selling products will appear here once owners place orders.</p>
                 {% endif %}
               </div>
-            </div>
-          </div>
 
-          <!-- 4. Order Status Breakdown -->
-          <div class="col-lg-6 pp-reveal" style="--delay: 240ms;">
-            <div class="pp-card h-100">
-              <div class="d-flex align-items-center justify-content-between mb-3">
-                <h2 class="pp-heading h5 mb-0">Order Pipeline</h2>
-                <a href="{% url 'admin_dashboard' %}?tab=orders" class="pp-link small">View orders &rsaquo;</a>
-              </div>
-
-              <div class="row g-2 mb-3">
-                {% for label, count in order_status_counts.items %}
-                  <div class="col-6">
-                    <div class="p-3 rounded-4" style="background: var(--bg-canvas);">
-                      <div class="pp-stat-label">{{ label }}</div>
-                      <div class="pp-heading h3 mb-0 tabular-nums">{{ count }}</div>
-                    </div>
+              {% if low_stock_list %}
+                <div class="pt-3 mt-3" style="border-top: 1px solid var(--border-hairline);">
+                  <div class="pp-stat-label mb-2">Stock Alerts (&le; 5 left)</div>
+                  <div class="d-flex flex-wrap gap-2">
+                    {% for item in low_stock_list %}
+                      <span class="pp-pill pp-pill-warn tabular-nums">{{ item.name|truncatechars:22 }}: {{ item.stock_qty }}</span>
+                    {% endfor %}
                   </div>
-                {% endfor %}
-              </div>
-              <div class="pp-muted small">
-                Active catalog: <strong class="tabular-nums">{{ active_products }}</strong> visible products.
-              </div>
+                </div>
+              {% endif %}
             </div>
           </div>
         </div>
 
+        {{ breed_slices|json_script:"donut-data-breeds" }}
+        {{ location_slices|json_script:"donut-data-locations" }}
+        {{ category_slices|json_script:"donut-data-categories" }}
+
       {% elif active_tab == 'doctors' %}
-        <!-- Veterinarian Approvals -->
         <div class="pp-card pp-reveal">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <h2 class="pp-heading h5 mb-0">Veterinarian Applications</h2>
@@ -309,7 +392,6 @@
         </div>
 
       {% elif active_tab == 'store' %}
-        <!-- Add Product Form -->
         <div class="pp-card pp-reveal">
           <h2 class="pp-heading h5 mb-3">Add New Store Product</h2>
           <form method="post" action="{% url 'admin_add_product' %}" enctype="multipart/form-data">
@@ -361,7 +443,6 @@
           </form>
         </div>
 
-        <!-- Inline Store Inventory Table -->
         <div class="pp-card pp-reveal" style="--delay: 60ms;">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <h2 class="pp-heading h5 mb-0">Catalog &amp; Inventory Control</h2>
@@ -417,7 +498,6 @@
         </div>
 
       {% elif active_tab == 'orders' %}
-        <!-- Customer Orders -->
         <div class="pp-card pp-reveal">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <h2 class="pp-heading h5 mb-0">Customer Orders</h2>
@@ -466,7 +546,6 @@
           {% endif %}
         </div>
 
-        <!-- Transactions -->
         <div class="pp-card pp-reveal" style="--delay: 60ms;">
           <h2 class="pp-heading h5 mb-3">Recent Transactions</h2>
           {% if transactions %}
@@ -500,11 +579,22 @@
         </div>
 
       {% else %}
+        {% if filter_breed or filter_location %}
+          <div class="pp-alert pp-reveal d-flex align-items-center justify-content-between gap-2">
+            <span class="small">
+              Filtered by
+              {% if filter_breed %}breed: <strong>{{ filter_breed }}</strong>{% endif %}
+              {% if filter_location %}location: <strong>{{ filter_location }}</strong>{% endif %}
+            </span>
+            <a href="{% url 'admin_dashboard' %}?tab=users" class="pp-btn pp-btn-secondary pp-btn-sm">Clear Filter</a>
+          </div>
+        {% endif %}
+
         <!-- Registered Owners -->
         <div class="pp-card pp-reveal">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <h2 class="pp-heading h5 mb-0">Registered Pet Owners</h2>
-            <span class="pp-pill pp-pill-muted tabular-nums">{{ total_owners }}</span>
+            <span class="pp-pill pp-pill-muted tabular-nums">{{ owners|length }}</span>
           </div>
           {% if owners %}
             <div class="table-responsive">
@@ -532,7 +622,7 @@
               </table>
             </div>
           {% else %}
-            <p class="pp-muted small mb-0">No pet owners registered yet.</p>
+            <p class="pp-muted small mb-0">No matching pet owners found.</p>
           {% endif %}
         </div>
 
@@ -540,7 +630,7 @@
         <div class="pp-card pp-reveal" style="--delay: 60ms;">
           <div class="d-flex align-items-center justify-content-between mb-3">
             <h2 class="pp-heading h5 mb-0">Registered Pets</h2>
-            <span class="pp-pill pp-pill-muted tabular-nums">{{ total_pets }}</span>
+            <span class="pp-pill pp-pill-muted tabular-nums">{{ pets|length }}</span>
           </div>
           {% if pets %}
             <div class="table-responsive">
@@ -572,11 +662,112 @@
               </table>
             </div>
           {% else %}
-            <p class="pp-muted small mb-0">No pets added yet.</p>
+            <p class="pp-muted small mb-0">No matching pets found.</p>
           {% endif %}
         </div>
       {% endif %}
     </div>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if active_tab == 'overview' %}
+<script>
+(function () {
+  var R = 52;
+  var C = 2 * Math.PI * R;
+
+  document.querySelectorAll("[data-donut-chart]").forEach(function (wrap) {
+    var key = wrap.getAttribute("data-donut-chart");
+    var dataEl = document.getElementById("donut-data-" + key);
+    if (!dataEl) return;
+
+    var slices = JSON.parse(dataEl.textContent || "[]");
+    if (!slices.length) return;
+
+    var svg = wrap.querySelector(".pp-donut-svg");
+    var pctEl = wrap.querySelector("[data-donut-pct]");
+    var titleEl = wrap.querySelector("[data-donut-title]");
+    var subEl = wrap.querySelector("[data-donut-sub]");
+    var legendItems = wrap.querySelectorAll("[data-slice-idx]");
+    var card = wrap.closest(".pp-card");
+    var actionLink = card ? card.querySelector("[data-donut-action]") : null;
+
+    var totalPct = slices.reduce(function (acc, s) { return acc + Number(s.pct || 0); }, 0) || 100;
+    var offset = 0;
+    var circles = [];
+
+    slices.forEach(function (s, idx) {
+      var frac = Number(s.pct || 0) / totalPct;
+      var segLen = Math.max(frac * C, slices.length === 1 ? C : 4);
+      var gap = slices.length === 1 ? 0 : 2.5;
+      var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "70");
+      circle.setAttribute("cy", "70");
+      circle.setAttribute("r", String(R));
+      circle.setAttribute("class", "pp-donut-slice" + (idx === 0 ? " is-active" : ""));
+      circle.setAttribute("stroke", s.color);
+      circle.setAttribute("stroke-dasharray", Math.max(segLen - gap, 1) + " " + C);
+      circle.setAttribute("stroke-dashoffset", String(-offset));
+      circle.setAttribute("tabindex", "0");
+      circle.setAttribute("aria-label", s.label + ": " + s.pct + "%");
+
+      circle.addEventListener("click", function () { selectSlice(idx, true); });
+      circle.addEventListener("mouseenter", function () { selectSlice(idx, false); });
+      circle.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectSlice(idx, true);
+        }
+      });
+
+      svg.appendChild(circle);
+      circles.push(circle);
+      offset += segLen;
+    });
+
+    svg.classList.add("has-active");
+
+    function selectSlice(idx, navigateOnSecondClick) {
+      var s = slices[idx];
+      if (!s) return;
+
+      var wasAlreadyActive = circles[idx] && circles[idx].classList.contains("is-active");
+      circles.forEach(function (c, i) { c.classList.toggle("is-active", i === idx); });
+      legendItems.forEach(function (btn, i) { btn.classList.toggle("is-active", i === idx); });
+
+      if (pctEl) pctEl.textContent = s.pct + "%";
+      if (titleEl) titleEl.textContent = s.label;
+      if (subEl) subEl.textContent = s.display ? s.display : (s.count + " " + s.unit);
+      if (actionLink && s.url) {
+        actionLink.setAttribute("href", s.url);
+        if (key !== "categories") {
+          actionLink.innerHTML = "View " + escapeHtml(s.label) + " &rsaquo;";
+        }
+      }
+
+      if (navigateOnSecondClick && wasAlreadyActive && s.url) {
+        window.location.href = s.url;
+      }
+    }
+
+    legendItems.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var idx = Number(btn.getAttribute("data-slice-idx"));
+        selectSlice(idx, true);
+      });
+    });
+  });
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+})();
+</script>
+{% endif %}
 {% endblock %}
